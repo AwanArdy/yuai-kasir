@@ -8,8 +8,10 @@ export const categories: Category[] = [
   { id: 'cat-desserts', name: 'Desserts' },
 ]
 
-const unsplash = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=400&h=400&q=60`
+const unsplash = (_id: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#e6e9f2"/></svg>`,
+  )}`
 
 export const products: Product[] = [
   {

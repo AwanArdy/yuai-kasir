@@ -10,8 +10,8 @@ interface ReceiptModalProps {
 export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
   return (
     <div className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-<div className="bg-surface rounded-lg shadow-overlay w-full max-w-md max-h-[90vh] overflow-y-auto hide-scroll receipt-print">
-        <div className="p-5 pb-5 border-b border-dashed border-outline-variant text-center">
+<div className="bg-surface rounded-xl shadow-overlay w-full max-w-md max-h-[92vh] overflow-y-auto hide-scroll receipt-print">
+        <div className="p-5 border-b border-dashed border-outline-variant text-center">
           <div className="w-14 h-14 rounded-full bg-secondary-container mx-auto flex items-center justify-center mb-3 print:hidden">
             <Icon name="check" className="text-[30px] text-on-secondary-container" filled />
           </div>
@@ -71,14 +71,14 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
         <div className="p-5 pt-0 flex flex-col gap-2">
           <button
             onClick={onClose}
-            className="w-full h-12 bg-primary text-on-primary rounded-lg text-lg font-semibold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors"
+            className="w-full h-12 bg-primary text-on-primary rounded-xl text-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors"
           >
             <Icon name="check_circle" className="text-[20px]" />
             Transaksi Baru
           </button>
           <button
             onClick={() => window.print()}
-            className="w-full h-11 bg-surface border border-outline-variant text-on-surface text-sm font-semibold rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container transition-colors"
+            className="w-full h-11 bg-surface border border-outline-variant text-on-surface text-sm font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-surface-container transition-colors"
           >
             <Icon name="print" className="text-[18px]" />
             Print Struk

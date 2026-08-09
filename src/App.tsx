@@ -38,13 +38,9 @@ export default function App() {
       const [cats] = await Promise.all([fetchCategories()])
       if (!alive) return
       setAllCategories([{ id: 'all', name: 'All Menu' }, ...cats])
-      const [prods, ords] = await Promise.all([
-        fetchProducts({ search: '', categoryId: 'all' }),
-        fetchActiveOrders(),
-      ])
-      if (!alive) return
-      setProducts(prods)
-      setOrders(ords)
+      fetchActiveOrders().then((ords) => {
+        if (alive) setOrders(ords)
+      })
     })()
     return () => {
       alive = false
@@ -151,7 +147,7 @@ export default function App() {
       <TopNav date={new Date()} />
 
       <main className="flex-1 flex overflow-hidden w-full max-w-[1920px] mx-auto">
-        <section className="flex-[7] flex flex-col bg-background p-4 lg:p-6 gap-6 overflow-y-auto hide-scroll min-w-0">
+        <section className="flex-[7] flex flex-col bg-background p-4 lg:p-6 gap-6 overflow-hidden min-w-0">
           <ActiveOrders orders={orders} />
           <MenuGrid
             products={products}

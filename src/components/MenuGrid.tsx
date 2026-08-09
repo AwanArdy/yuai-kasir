@@ -103,7 +103,7 @@ export function MenuGrid({
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-3 py-2.5 bg-surface border border-outline-variant rounded-md text-sm placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            className="w-full pl-9 pr-3 py-2.5 bg-surface border border-outline-variant rounded-lg text-sm placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             placeholder="Search menu..."
             type="text"
           />
@@ -129,7 +129,7 @@ export function MenuGrid({
         })}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 overflow-y-auto pr-0.5 hide-scroll gap-4 min-h-0">
+      <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 overflow-y-auto pr-0.5 hide-scroll gap-4 min-h-0">
         {products.map((product) => {
           const qty = qtyOf(product.id)
           const disabled = qty >= product.stock

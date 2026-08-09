@@ -25,7 +25,7 @@ function OrderCard({ order }: { order: ActiveOrder }) {
 
 export function ActiveOrders({ orders }: { orders: ActiveOrder[] }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-3 flex-none">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-on-surface">Order List</h2>
         <span className="text-xs text-on-surface-variant">{orders.length} active</span>
