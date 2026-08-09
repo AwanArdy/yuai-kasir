@@ -1,0 +1,261 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Cashy POS Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#ffb690",
+                        "tertiary-fixed": "#ffdbca",
+                        "outline": "#777587",
+                        "tertiary": "#7b3300",
+                        "surface-tint": "#4d44e3",
+                        "tertiary-container": "#a04500",
+                        "on-background": "#121c2a",
+                        "on-tertiary-container": "#ffd2bd",
+                        "primary": "#3525cd",
+                        "on-tertiary-fixed": "#341100",
+                        "surface-container-highest": "#d9e3f6",
+                        "secondary-container": "#6cf8bb",
+                        "outline-variant": "#c7c4d8",
+                        "on-secondary-fixed-variant": "#005236",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface-container-low": "#eff4ff",
+                        "secondary-fixed-dim": "#4edea3",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#c3c0ff",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#002113",
+                        "primary-fixed": "#e2dfff",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#006c49",
+                        "on-primary-container": "#dad7ff",
+                        "on-surface": "#121c2a",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "secondary-fixed": "#6ffbbe",
+                        "surface-variant": "#d9e3f6",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "surface-container-high": "#dee9fc",
+                        "primary-container": "#4f46e5",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "surface-bright": "#f8f9ff",
+                        "on-surface-variant": "#464555",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "surface-dim": "#d0dbed",
+                        "on-secondary-container": "#00714d",
+                        "inverse-surface": "#27313f",
+                        "background": "#f8f9ff",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed": "#0f0069",
+                        "surface-container": "#e6eeff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "32px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "md": "16px",
+                        "sm": "8px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "gutter": "20px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "body-sm": ["Inter"],
+                        "display": ["Plus Jakarta Sans"],
+                        "label-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for horizontal lists */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-[#F4F6F8] text-on-surface h-screen flex flex-col overflow-hidden font-body-md text-body-md">
+<!-- TopNavBar -->
+<header class="bg-surface docked full-width top-0 border-b border-outline-variant h-[72px] flex-none z-10 flex justify-between items-center w-full px-margin-desktop"><!-- Brand -->
+<div class="flex items-center gap-sm">
+    <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">point_of_sale</span>
+    </div>
+    <h1 class="font-headline-md text-headline-md font-bold text-primary">Cashy POS</h1>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center gap-xl h-full">
+    <a class="h-full flex items-center gap-xs text-[#4F46E5] border-b-2 border-[#4F46E5] pt-[2px]" href="#">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="font-label-md text-label-md">Home</span>
+    </a>
+    <a class="h-full flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors border-b-2 border-transparent hover:border-outline-variant pt-[2px]" href="#">
+        <span class="material-symbols-outlined">list_alt</span>
+        <span class="font-label-md text-label-md">Order List</span>
+    </a>
+    <a class="h-full flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors border-b-2 border-transparent hover:border-outline-variant pt-[2px]" href="#">
+        <span class="material-symbols-outlined">history</span>
+        <span class="font-label-md text-label-md">History</span>
+    </a>
+    <a class="h-full flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors border-b-2 border-transparent hover:border-outline-variant pt-[2px]" href="#">
+        <span class="material-symbols-outlined">receipt</span>
+        <span class="font-label-md text-label-md">Bills</span>
+    </a>
+    <a class="h-full flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors border-b-2 border-transparent hover:border-outline-variant pt-[2px]" href="#">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="font-label-md text-label-md">Setting</span>
+    </a>
+</nav>
+<!-- User Profile -->
+<div class="flex items-center gap-md pl-lg border-l border-outline-variant">
+    <div class="text-right hidden sm:block">
+        <p class="font-label-md text-label-md text-on-surface font-medium">Jane Doe</p>
+        <p class="font-label-sm text-label-sm text-on-surface-variant font-normal">jane@cashypos.com</p>
+    </div>
+    <img alt="User profile avatar" class="w-12 h-12 rounded-full object-cover border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQlkMm3KNaNBZvtG6eO9rlEze1hFOTyebLao-4-roVoB5KvOvqTA3du4D8jdvSzZFznoU-USVAgnD7cvvpBcChVEYchdkhpNTL4XFACO9fO5ru-_DKHU-Kax7PvBJU9HhnM2mFRPqZ5Ky2REmnlopmbX81c-ajCnPXf3i5dq68zR-NTgX-JPOWQTr1hDlqbSh6KtQ4RmsGglCkdpCTHEcpEZCUgbx6N4fx6loerRuVHFuBM0c2ehqG">
+</div></header>
+<!-- Main Content Area -->
+<main class="flex-1 flex overflow-hidden w-full max-w-[1920px] mx-auto">
+<!-- Left Column (70%) -->
+<section class="flex-[7] flex flex-col bg-[#F4F6F8] p-lg gap-lg overflow-y-auto">
+<!-- Active Orders Row -->
+<div class="flex flex-col gap-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Order List</h2>
+<div class="flex gap-md overflow-x-auto hide-scroll pb-sm"><!-- Order Card 1 -->
+<div class="flex-none w-64 bg-surface border border-[#E5E7EB] rounded-xl p-md flex flex-col gap-sm shrink-0">
+    <div class="flex justify-between items-center">
+        <span class="font-label-md text-label-md text-on-surface-variant">#DS2412</span>
+        <span class="font-label-md text-label-md font-bold bg-[#DCFCE7] text-[#10B981] px-md py-xs rounded-full">Ready to Serve</span>
+    </div>
+    <div class="mt-xs">
+        <p class="font-label-md text-label-md text-on-surface font-medium">John Doe</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">2 Items • Table 05</p>
+    </div>
+    <div class="mt-auto pt-xs">
+        <p class="font-label-sm text-label-sm text-on-surface-variant">29/05/24 16:45</p>
+    </div>
+</div>
+<!-- Order Card 2 -->
+<div class="flex-none w-64 bg-surface border border-[#E5E7EB] rounded-xl p-md flex flex-col gap-sm shrink-0">
+    <div class="flex justify-between items-center">
+        <span class="font-label-md text-label-md text-on-surface-variant">#DS2413</span>
+        <span class="font-label-md text-label-md font-bold bg-[#FFEDD5] text-[#F97316] px-md py-xs rounded-full">Cooking</span>
+    </div>
+    <div class="mt-xs">
+        <p class="font-label-md text-label-md text-on-surface font-medium">Sarah Smith</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">4 Items • Table 12</p>
+    </div>
+    <div class="mt-auto pt-xs">
+        <p class="font-label-sm text-label-sm text-on-surface-variant">29/05/24 16:50</p>
+    </div>
+</div>
+<!-- Order Card 3 -->
+<div class="flex-none w-64 bg-surface border border-[#E5E7EB] rounded-xl p-md flex flex-col gap-sm shrink-0">
+    <div class="flex justify-between items-center">
+        <span class="font-label-md text-label-md text-on-surface-variant">#DS2414</span>
+        <span class="font-label-md text-label-md font-bold bg-[#FFEDD5] text-[#F97316] px-md py-xs rounded-full">Cooking</span>
+    </div>
+    <div class="mt-xs">
+        <p class="font-label-md text-label-md text-on-surface font-medium">Mike Johnson</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">1 Item • Takeaway #84</p>
+    </div>
+    <div class="mt-auto pt-xs">
+        <p class="font-label-sm text-label-sm text-on-surface-variant">29/05/24 16:55</p>
+    </div>
+</div>
+<!-- View More -->
+<div class="flex-none flex items-center px-md">
+    <a href="#" class="text-[#4F46E5] font-label-md text-label-md hover:underline flex items-center gap-xs">
+        View More
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+    </a>
+</div></div>
+</div>
+<!-- Menu Section -->
+<div class="flex flex-col gap-md flex-1">
+<div class="flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">List Menu</h2>
+<!-- Search inside content -->
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-[36px] pr-sm py-sm bg-surface border border-[#E5E7EB] rounded-lg font-body-sm text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all outline-none" placeholder="Search menu..." type="text">
+</div>
+</div>
+<!-- Category Filters -->
+<div class="flex gap-sm overflow-x-auto hide-scroll"><button class="px-lg py-[10px] bg-surface border-2 border-primary text-primary rounded-full font-label-md text-label-md whitespace-nowrap shadow-sm">All Menu</button><button class="px-lg py-[10px] bg-transparent text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors">Appetizer</button><button class="px-lg py-[10px] bg-transparent text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors">Seafood</button><button class="px-lg py-[10px] bg-transparent text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors">Chicken</button><button class="px-lg py-[10px] bg-transparent text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors">Drinks</button><button class="px-lg py-[10px] bg-transparent text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-low transition-colors">Desserts</button></div>
+<!-- Food Grid -->
+<div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 overflow-y-auto pb-lg mt-sm hide-scroll gap-lg"><!-- Food Item 1 --><div class="bg-surface rounded-xl overflow-hidden border border-outline-variant cursor-pointer group flex flex-col p-sm gap-sm"><div class="w-full aspect-square relative rounded-lg overflow-hidden bg-surface-container-low"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQf_JZpTQg9A4B86j9QlZE18JPLqhwF44TO8798kpBbAsfcD3Mzgv3jJ2nFBfmyp4TZr3gWJKs-hYQ8kUql7aQHiRxhCxQ3dNBa0EaHBD_OcH2nYOpTbkC2Mj5sQgI_phY6R412hk2L7-6u6idAjKsydBOOC0xSYvBh5s_Wqk0WQrHhAjbOzTkOt8NyeBf-ZFBymN0NznA2vZvuIUNZT1PL4kwIUMU2NVw7hhZTC8-UKK_nQ6nFSuC"></div><div class="flex flex-col gap-xs"><h3 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Grilled Salmon Steak</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Main Course</p><p class="font-label-md text-label-md text-on-surface font-bold">$24.50</p></div><div class="flex items-center justify-between mt-auto pt-xs"><button class="w-8 h-8 flex items-center justify-center bg-surface-container rounded-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">remove</span></button><span class="font-label-md text-label-md">2</span><button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded-md"><span class="material-symbols-outlined text-[18px]">add</span></button></div></div><!-- Food Item 2 --><div class="bg-surface rounded-xl overflow-hidden border border-outline-variant cursor-pointer group flex flex-col p-sm gap-sm"><div class="w-full aspect-square relative rounded-lg overflow-hidden bg-surface-container-low"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMel8rqNMW0Q4vVSZcbX6yF33G_aOV7YfqpJCr1UDyW7cKDxAHeP4iXNObB3XZzgyoFHNYFxbWonbO2JESaBZHi0me-6uxOcV02KwuJRgVkfeAaZpXQLx_L-uZhumph-XW2PCl2iPWtPGjDkIkINpSIOJMk1Y1f7QYZMr0-8lo07Mr1m3mGpjBietfqCjbLYRt0It7yzT_itROQYK6Ot33fXMMdhAFlYNTVavTU2rzWkxc2HoIsk63"></div><div class="flex flex-col gap-xs"><h3 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Classic Beef Burger</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Main Course</p><p class="font-label-md text-label-md text-on-surface font-bold">$16.00</p></div><div class="flex items-center justify-between mt-auto pt-xs"><button class="w-8 h-8 flex items-center justify-center bg-surface-container rounded-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">remove</span></button><span class="font-label-md text-label-md">0</span><button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded-md"><span class="material-symbols-outlined text-[18px]">add</span></button></div></div><!-- Food Item 3 --><div class="bg-surface rounded-xl overflow-hidden border border-outline-variant cursor-pointer group flex flex-col p-sm gap-sm"><div class="w-full aspect-square relative rounded-lg overflow-hidden bg-surface-container-low"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXpRUxPYMU2HIb8pmdTzquqwrO4zy4AdvOw3DHOcskqcORDLwFu7mxhcVrNft4Jv0UnKoUxr-FzU28HlZ_-uErXDthZRR45c6SxsCExkVx6W0GoXaJaKqbkyBFgp-tt1WGqvk3romy1qSZOLLMwnkUmeYxxDFBrDtOHbkgeES8PhLsVFW8SZVGRVqKEUnjieOAiJ9x3CXosiMGyrRicV93ZsX3-z5F9CstMWMXnf6Irk5kCz8vKbwm"></div><div class="flex flex-col gap-xs"><h3 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Caesar Salad</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Appetizer</p><p class="font-label-md text-label-md text-on-surface font-bold">$12.50</p></div><div class="flex items-center justify-between mt-auto pt-xs"><button class="w-8 h-8 flex items-center justify-center bg-surface-container rounded-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">remove</span></button><span class="font-label-md text-label-md">0</span><button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded-md"><span class="material-symbols-outlined text-[18px]">add</span></button></div></div><!-- Food Item 4 --><div class="bg-surface rounded-xl overflow-hidden border border-outline-variant cursor-pointer group flex flex-col p-sm gap-sm"><div class="w-full aspect-square relative rounded-lg overflow-hidden bg-surface-container-low"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdthV6RdsKRaJvs_gTbVSBL6L45NLeTKpQqNxwY6sm4FexHHqAL2UuK7d6eT1pz85Y7HkX2ikq7Gvvilkxw4Xrjct5VxK9PbbIRX5QABPCXMYU8Fkff5yHhunDSLC2tc-bfVb2R41Vi7eFZk6S4q6j41tTypIhpXh5u2nSe5qaXiwY7FeDJktveN5DaeRBFgp4u9QCxp-hrSuXk9dGxWMb74sXuEaXMfaW60xo2cQa7kteaK9OpU4i"></div><div class="flex flex-col gap-xs"><h3 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Iced Lemon Tea</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Drinks</p><p class="font-label-md text-label-md text-on-surface font-bold">$4.50</p></div><div class="flex items-center justify-between mt-auto pt-xs"><button class="w-8 h-8 flex items-center justify-center bg-surface-container rounded-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">remove</span></button><span class="font-label-md text-label-md">0</span><button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded-md"><span class="material-symbols-outlined text-[18px]">add</span></button></div></div></div>
+</div>
+</section>
+<!-- Right Column (30%) - Receipt/Sidebar -->
+<aside class="flex-[3] bg-surface border-l border-[#E5E7EB] min-w-[320px] max-w-[420px] flex flex-col h-full">
+<!-- Header -->
+<div class="p-lg border-b border-[#E5E7EB] flex justify-between items-center flex-none"><h2 class="font-headline-sm text-headline-sm text-on-surface">Order Detail</h2><div class="flex gap-md items-center"><span class="font-label-sm text-label-sm bg-surface-container text-on-surface px-sm py-[2px] rounded-full">3 Items</span><button class="text-[#EF4444] font-label-md text-label-md hover:underline">Clear All</button></div></div>
+<!-- Customer Info (Optional/Contextual) -->
+<div class="px-lg py-md border-b border-[#E5E7EB] flex items-center justify-between flex-none bg-[#F4F6F8]">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-outline-variant flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Walk-in Customer</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Table 05</p>
+</div>
+</div>
+<button class="text-primary hover:bg-surface-container p-xs rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+<!-- Cart List -->
+<div class="flex-1 overflow-y-auto p-lg flex flex-col gap-md hide-scroll"><!-- Cart Item 1 --><div class="flex items-center gap-md pb-md border-b border-[#E5E7EB]"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf_JZpTQg9A4B86j9QlZE18JPLqhwF44TO8798kpBbAsfcD3Mzgv3jJ2nFBfmyp4TZr3gWJKs-hYQ8kUql7aQHiRxhCxQ3dNBa0EaHBD_OcH2nYOpTbkC2Mj5sQgI_phY6R412hk2L7-6u6idAjKsydBOOC0xSYvBh5s_Wqk0WQrHhAjbOzTkOt8NyeBf-ZFBymN0NznA2vZvuIUNZT1PL4kwIUMU2NVw7hhZTC8-UKK_nQ6nFSuC" class="w-12 h-12 rounded-lg object-cover flex-none"><div class="flex-1 min-w-0"><h4 class="font-label-md text-label-md text-on-surface truncate">Grilled Salmon Steak</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Qty: 2</p></div><span class="font-label-md text-label-md text-on-surface flex-none">$49.00</span></div><!-- Cart Item 2 --><div class="flex items-center gap-md pb-md border-b border-[#E5E7EB]"><div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center flex-none"><span class="material-symbols-outlined text-outline">fastfood</span></div><div class="flex-1 min-w-0"><h4 class="font-label-md text-label-md text-on-surface truncate">Truffle Fries</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Qty: 1</p></div><span class="font-label-md text-label-md text-on-surface flex-none">$8.00</span></div><button class="flex items-center justify-center gap-xs text-primary font-label-md text-label-md py-sm border border-dashed border-primary-fixed-dim rounded-lg hover:bg-surface-container-low transition-colors w-full mt-sm"><span class="material-symbols-outlined text-[18px]">edit_note</span>Add Order Note</button></div>
+<!-- Footer Actions & Total -->
+<div class="bg-[#F4F6F8] p-lg flex flex-col gap-md flex-none border-t border-[#E5E7EB]"><!-- Promo Code --><div class="flex gap-sm"><input class="flex-1 px-md py-[10px] bg-surface border border-[#E5E7EB] rounded-lg font-body-sm text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all outline-none" placeholder="Enter promo code" type="text"><button class="px-md py-[10px] bg-surface border border-[#E5E7EB] text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors">Apply</button></div><!-- Calculation --><div class="flex flex-col gap-sm mt-sm"><div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span class="">Subtotal</span><span class="font-label-md text-on-surface">$57.00</span></div><div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span class="">Tax (10%)</span><span class="font-label-md text-on-surface">$5.70</span></div><div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span class="">Discount</span><span class="font-label-md text-[#EF4444]">-$0.00</span></div><div class="w-full h-px bg-[#E5E7EB] my-xs"></div><div class="flex justify-between items-center"><span class="font-headline-sm text-headline-sm text-on-surface">Total Amount</span><span class="font-headline-md text-headline-md font-display font-bold text-primary-container">$62.70</span></div></div><!-- Checkout Action --><button class="w-full h-[56px] bg-[#4F46E5] text-on-primary rounded-xl font-headline-sm text-headline-sm flex items-center justify-center gap-sm hover:bg-[#4338CA] transition-colors shadow-sm mt-sm active:scale-[0.98]">Payment Process</button></div>
+</aside>
+</main>
+
+
+</body></html>
