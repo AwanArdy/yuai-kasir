@@ -1,0 +1,178 @@
+import { useState } from 'react'
+import type { CartItem, PaymentMethod } from '../types'
+import { formatRupiah } from '../utils/format'
+import { Icon } from './Icon'
+
+interface PaymentModalProps {
+  cart: CartItem[]
+  subtotal: number
+  discount: number
+  tax: number
+  total: number
+  busy: boolean
+  onConfirm: (method: PaymentMethod, amountReceived: number) => void
+  onClose: () => void
+}
+
+const METHODS: { id: PaymentMethod; label: string; icon: string }[] = [
+  { id: 'CASH', label: 'Cash', icon: 'payments' },
+  { id: 'QRIS', label: 'QRIS', icon: 'qr_code_2' },
+  { id: 'TRANSFER', label: 'Transfer', icon: 'currency_exchange' },
+  { id: 'CARD', label: 'Kartu', icon: 'credit_card' },
+]
+
+function KeyButton({ label, onClick, wide }: { label: string; onClick: () => void; wide?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`h-14 rounded-md bg-surface-container-low border border-outline-variant text-xl font-semibold text-on-surface hover:bg-surface-container transition-colors active:scale-[0.97] ${
+        wide ? 'col-span-2' : 'col-span-1'
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+export function PaymentModal({
+  cart,
+  subtotal,
+  discount,
+  tax,
+  total,
+  busy,
+  onConfirm,
+  onClose,
+}: PaymentModalProps) {
+  const [method, setMethod] = useState<PaymentMethod>('CASH')
+  const [amountStr, setAmountStr] = useState('')
+
+  const amount = parseInt(amountStr || '0', 10)
+  const canPay = method === 'CASH' ? amount >= total : true
+
+  const press = (key: string) => {
+    if (amountStr.length > 9) return
+    if (key === 'C') {
+      setAmountStr('')
+      return
+    }
+    setAmountStr((prev) => (prev === '0' ? key : prev + key))
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div className="bg-surface rounded-lg shadow-overlay w-full max-w-lg max-h-[90vh] overflow-y-auto hide-scroll">
+        <div className="flex items-center justify-between p-5 border-b border-outline-variant">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-on-surface">Pembayaran</h2>
+            <span className="text-xs font-semibold bg-surface-container text-on-surface px-3 py-1 rounded-full">
+              {cart.reduce((a, i) => a + i.qty, 0)} items · Table 05
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-surface-container text-on-surface-variant"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+
+        <div className="p-5 flex flex-col gap-4">
+          <div className="bg-background rounded-lg p-4 flex flex-col gap-1 border border-outline-variant">
+            <div className="flex justify-between text-sm text-on-surface-variant">
+              <span>Subtotal</span>
+              <span>{formatRupiah(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-sm text-on-surface-variant">
+              <span>Tax</span>
+              <span>{formatRupiah(tax)}</span>
+            </div>
+            <div className="flex justify-between text-sm text-on-surface-variant">
+              <span>Discount</span>
+              <span className="text-error">-{formatRupiah(discount)}</span>
+            </div>
+            <div className="flex justify-between items-center mt-1 pt-2 border-t border-outline-variant">
+              <span className="text-xl font-semibold text-on-surface">Total</span>
+              <span className="text-3xl font-display font-bold text-primary">{formatRupiah(total)}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2">
+            {METHODS.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setMethod(m.id)}
+                className={`flex flex-col items-center gap-1 py-3 rounded-md border-2 transition-all ${
+                  method === m.id
+                    ? 'border-primary text-primary bg-surface-container-low'
+                    : 'border-outline-variant text-on-surface-variant hover:bg-surface-container'
+                }`}
+              >
+                <Icon name={m.icon} className="text-[22px]" filled={method === m.id} />
+                <span className="text-xs font-semibold">{m.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {method === 'CASH' ? (
+            <>
+              <div className="rounded-lg border border-outline-variant p-4 text-center">
+                <p className="text-xs font-medium uppercase tracking-wider text-on-surface-variant mb-1">
+                  Uang Diterima
+                </p>
+                <p className={`font-display text-4xl font-bold ${amount >= total ? 'text-semantic-success' : 'text-on-surface'}`}>
+                  {formatRupiah(amount)}
+                </p>
+                <p className="text-xs text-on-surface-variant mt-1">
+                  Kembalian:{' '}
+                  <span className={`font-semibold ${amount >= total ? 'text-secondary' : 'text-error'}`}>
+                    {formatRupiah(Math.max(0, amount - total))}
+                  </span>
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => (
+                  <KeyButton key={n} label={n} onClick={() => press(n)} />
+                ))}
+                <KeyButton label="00" onClick={() => press('00')} />
+                <KeyButton label="0" onClick={() => press('0')} />
+                <KeyButton label="⌫" onClick={() => press('C')} />
+                <KeyButton label="Tepat Rp" wide={false} onClick={() => setAmountStr(String(total))} />
+              </div>
+            </>
+          ) : (
+            <div className="rounded-lg border border-outline-variant p-4">
+              <div className="flex items-center gap-2 text-secondary">
+                <Icon name="check_circle" className="text-[20px]" filled />
+                <p className="text-sm font-medium">Instruksi pembayaran {method} ditampilkan di sini</p>
+              </div>
+              <p className="text-xs text-on-surface-variant mt-1">
+                (Mock) Saat backend tersedia, akan diverifikasi melalui POST /transactions/:id/pay.
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={() => onConfirm(method, amount)}
+            disabled={!canPay || busy}
+            className="w-full h-14 bg-primary text-on-primary rounded-lg text-xl font-semibold flex items-center justify-center gap-2 hover:bg-primary-container shadow-card active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          >
+            {busy ? (
+              <Icon name="progress_activity" className="text-[22px] animate-spin" />
+            ) : (
+              <Icon name="verified" className="text-[22px]" />
+            )}
+            Konfirmasi Pembayaran
+          </button>
+          <p className="text-xs text-center text-on-surface-variant -mt-2">
+            {method === 'CASH'
+              ? amount >= total
+                ? 'Siap diproses · stok akan dikunci (reserved)'
+                : 'Nominal kurang dari total penjualan'
+              : 'Transaksi akan di-set PAID oleh backend'}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
