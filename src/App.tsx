@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ActiveOrders } from './components/ActiveOrders'
 import { MenuGrid } from './components/MenuGrid'
+import { OpenShiftModal } from './components/OpenShiftModal'
 import { OrderSidebar } from './components/OrderSidebar'
 import { PaymentModal } from './components/PaymentModal'
 import { ReceiptModal } from './components/ReceiptModal'
 import { TopNav } from './components/TopNav'
-import { createTransaction, fetchActiveOrders, fetchCategories, fetchProducts, payTransaction } from './services/api'
+import { createTransaction, fetchCategories, fetchProducts, payTransaction, ApiError } from './services/api'
+import { randomUUID } from './utils/random'
 import type {
-  ActiveOrder,
   CartItem,
   Category,
   PaymentMethod,
@@ -17,31 +17,43 @@ import type {
 
 const TAX_RATE = 0.1
 
+interface Session {
+  employeeName: string
+  openingCash: number
+}
+
 export default function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [allCategories, setAllCategories] = useState<Category[]>([{ id: 'all', name: 'All Menu' }])
-  const [orders, setOrders] = useState<ActiveOrder[]>([])
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [search, setSearch] = useState('')
+  const [session, setSession] = useState<Session | null>(null)
 
   const [cart, setCart] = useState<CartItem[]>([])
   const [note, setNote] = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
+  const [customerName, setCustomerName] = useState('Walk-in Customer')
+  const [customerTable, setCustomerTable] = useState('Table 05')
 
   const [busy, setBusy] = useState(false)
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [payError, setPayError] = useState<string | null>(null)
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null)
+  const [refreshTick, setRefreshTick] = useState(0)
+  const [now, setNow] = useState(() => new Date())
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
 
   useEffect(() => {
     let alive = true
-    ;(async () => {
-      const [cats] = await Promise.all([fetchCategories()])
+    fetchCategories().then((cats) => {
       if (!alive) return
       setAllCategories([{ id: 'all', name: 'All Menu' }, ...cats])
-      fetchActiveOrders().then((ords) => {
-        if (alive) setOrders(ords)
-      })
-    })()
+    })
     return () => {
       alive = false
     }
@@ -55,7 +67,7 @@ export default function App() {
     return () => {
       alive = false
     }
-  }, [search, selectedCategory])
+  }, [search, selectedCategory, refreshTick])
 
   const subtotal = useMemo(() => cart.reduce((acc, i) => acc + i.unitPrice * i.qty, 0), [cart])
   const discount = useMemo(
@@ -108,17 +120,22 @@ export default function App() {
   }
 
   const handleCheckout = async () => {
+    setPayError(null)
+    setIdempotencyKey(randomUUID())
     setPaymentOpen(true)
   }
 
   const handleConfirmPayment = async (method: PaymentMethod, amountReceived: number) => {
     setBusy(true)
+    setPayError(null)
     try {
-      const idempotencyKey = crypto.randomUUID()
+      const key = idempotencyKey ?? randomUUID()
       const tx = await createTransaction({
         items: cart,
         discount,
-        idempotencyKey,
+        customer: customerName,
+        table: customerTable,
+        idempotencyKey: key,
       })
       const result = await payTransaction({
         transactionId: tx.id,
@@ -129,12 +146,23 @@ export default function App() {
         tax,
         method,
         amountReceived,
+        customer: customerName,
+        table: customerTable,
       })
       setReceipt(result)
       setPaymentOpen(false)
       clearCart()
+      setIdempotencyKey(null)
+      setRefreshTick((t) => t + 1)
     } catch (err) {
       console.error('[pay]', err)
+      const apiErr = err instanceof ApiError ? err : null
+      setPayError(
+        apiErr?.code === 'INSUFFICIENT_STOCK'
+          ? apiErr.message
+          : 'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.',
+      )
+      if (apiErr?.code === 'INSUFFICIENT_STOCK') setRefreshTick((t) => t + 1)
     } finally {
       setBusy(false)
     }
@@ -142,13 +170,20 @@ export default function App() {
 
   const handleApplyPromo = () => setPromoApplied(true)
 
+  const handleOpenSession = (employeeName: string, openingCash: number) => {
+    setSession({ employeeName, openingCash })
+  }
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <TopNav date={new Date()} />
+      <TopNav
+        date={now}
+        employeeName={session?.employeeName ?? ''}
+        openingCash={session?.openingCash ?? 0}
+      />
 
       <main className="flex-1 flex overflow-hidden w-full max-w-[1920px] mx-auto">
         <section className="flex-[7] flex flex-col bg-background p-4 lg:p-6 gap-6 overflow-hidden min-w-0">
-          <ActiveOrders orders={orders} />
           <MenuGrid
             products={products}
             categories={allCategories}
@@ -169,6 +204,12 @@ export default function App() {
           subtotal={subtotal}
           tax={tax}
           total={total}
+          customerName={customerName}
+          customerTable={customerTable}
+          onCustomerChange={(name, table) => {
+            setCustomerName(name)
+            setCustomerTable(table)
+          }}
           onRemoveItem={(productId) => setQty(productId, 0)}
           onClear={clearCart}
           onNoteChange={setNote}
@@ -178,6 +219,8 @@ export default function App() {
         />
       </main>
 
+      {!session && <OpenShiftModal onOpen={handleOpenSession} />}
+
       {paymentOpen && (
         <PaymentModal
           cart={cart}
@@ -186,8 +229,13 @@ export default function App() {
           tax={tax}
           total={total}
           busy={busy}
+          error={payError}
+          onClearError={() => setPayError(null)}
           onConfirm={handleConfirmPayment}
-          onClose={() => setPaymentOpen(false)}
+          onClose={() => {
+            setPaymentOpen(false)
+            setPayError(null)
+          }}
         />
       )}
 

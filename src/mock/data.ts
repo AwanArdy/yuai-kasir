@@ -10,7 +10,7 @@ export const categories: Category[] = [
 
 const unsplash = (_id: string) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#e6e9f2"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#e6efe0"/></svg>`,
   )}`
 
 export const products: Product[] = [
@@ -198,32 +198,4 @@ export const products: Product[] = [
   },
 ]
 
-export const activeOrders: ActiveOrder[] = [
-  {
-    id: '1',
-    invoiceNumber: '#DS2412',
-    customer: 'John Doe',
-    table: 'Table 05',
-    itemCount: 2,
-    status: 'READY',
-    createdAt: '2024-05-29T16:45:00+08:00',
-  },
-  {
-    id: '2',
-    invoiceNumber: '#DS2413',
-    customer: 'Sarah Smith',
-    table: 'Table 12',
-    itemCount: 4,
-    status: 'COOKING',
-    createdAt: '2024-05-29T16:50:00+08:00',
-  },
-  {
-    id: '3',
-    invoiceNumber: '#DS2414',
-    customer: 'Mike Johnson',
-    table: 'Takeaway #84',
-    itemCount: 1,
-    status: 'COOKING',
-    createdAt: '2024-05-29T16:55:00+08:00',
-  },
-]
+export const activeOrders: ActiveOrder[] = []

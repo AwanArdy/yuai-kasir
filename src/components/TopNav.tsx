@@ -1,21 +1,42 @@
-import { formatClock } from '../utils/format'
+import { formatClock, formatRupiah } from '../utils/format'
 import { Icon } from './Icon'
+
+interface TopNavProps {
+  date: Date
+  employeeName: string
+  openingCash: number
+}
 
 interface NavLinkProps {
   label: string
   icon: string
   active?: boolean
+  disabled?: boolean
 }
 
-function NavLink({ label, icon, active }: NavLinkProps) {
+function NavLink({ label, icon, active, disabled }: NavLinkProps) {
+  if (disabled) {
+    return (
+      <a
+        href="#"
+        onClick={(e) => e.preventDefault()}
+        aria-disabled
+        title="Fitur belum tersedia"
+        className="h-full flex items-center gap-1 border-b-2 border-transparent text-on-surface-variant/50 cursor-not-allowed"
+      >
+        <Icon name={icon} />
+        <span className="text-sm font-semibold uppercase tracking-wide">{label}</span>
+      </a>
+    )
+  }
   return (
     <a
       href="#"
       onClick={(e) => e.preventDefault()}
       className={`h-full flex items-center gap-1 border-b-2 transition-colors ${
         active
-          ? 'text-primary border-primary'
-          : 'text-on-surface-variant border-transparent hover:text-primary hover:border-outline-variant'
+          ? 'text-primary-strong border-primary'
+          : 'text-on-surface-variant border-transparent hover:text-primary-strong hover:border-outline-variant'
       }`}
     >
       <Icon name={icon} filled={active} />
@@ -24,31 +45,37 @@ function NavLink({ label, icon, active }: NavLinkProps) {
   )
 }
 
-export function TopNav({ date }: { date: Date }) {
+export function TopNav({ date, employeeName, openingCash }: TopNavProps) {
   return (
     <header className="h-[72px] flex-none z-10 border-b border-outline-variant flex justify-between items-center w-full px-4 md:px-8 bg-surface">
       <div className="flex items-center gap-2">
-        <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
-          <Icon name="point_of_sale" className="text-[24px] text-primary" filled />
+        <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+          <Icon name="point_of_sale" className="text-[24px] text-on-primary" filled />
         </div>
-        <h1 className="font-display text-xl font-bold text-primary">YuaiPOS</h1>
+        <h1 className="font-display text-xl font-bold text-primary-strong">YuaiPOS</h1>
         <span className="hidden lg:inline-flex items-center gap-1 ml-2 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-medium">
           <Icon name="store" className="text-[14px]" />
           Outlet Utama · Makassar
         </span>
+        {openingCash > 0 && (
+          <span className="hidden lg:inline-flex items-center gap-1 ml-2 px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold">
+            <Icon name="account_balance_wallet" className="text-[14px]" />
+            Modal Awal {formatRupiah(openingCash)}
+          </span>
+        )}
       </div>
 
       <nav className="hidden md:flex items-center gap-6 h-full">
         <NavLink label="Home" icon="home" active />
-        <NavLink label="Order List" icon="list_alt" />
-        <NavLink label="History" icon="history" />
-        <NavLink label="Bills" icon="receipt" />
-        <NavLink label="Setting" icon="settings" />
+        <NavLink label="Order List" icon="list_alt" disabled />
+        <NavLink label="History" icon="history" disabled />
+        <NavLink label="Bills" icon="receipt" disabled />
+        <NavLink label="Setting" icon="settings" disabled />
       </nav>
 
       <div className="flex items-center gap-3 pl-4 border-l border-outline-variant">
         <div className="text-right hidden sm:block">
-          <p className="text-sm font-semibold text-on-surface">Jane Doe</p>
+          <p className="text-sm font-semibold text-on-surface">{employeeName || '—'}</p>
           <p className="text-xs text-on-surface-variant">{formatClock(date)}</p>
         </div>
         <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant">

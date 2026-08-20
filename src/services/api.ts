@@ -1,4 +1,5 @@
 import { activeOrders, categories, products } from '../mock/data'
+import { randomUUID } from '../utils/random'
 import type {
   ActiveOrder,
   ApiResponse,
@@ -11,6 +12,15 @@ import type {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+export class ApiError extends Error {
+  code: string
+  constructor(code: string, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.code = code
+  }
+}
+
 const envelope = <T>(data: T, message = 'OK'): ApiResponse<T> => ({
   success: true,
   message,
@@ -21,6 +31,7 @@ const envelope = <T>(data: T, message = 'OK'): ApiResponse<T> => ({
 interface CreateTransactionPayload {
   items: CartItem[]
   customer?: string
+  table?: string
   discount: number
   idempotencyKey: string
 }
@@ -68,9 +79,18 @@ export async function createTransaction(
   payload: CreateTransactionPayload,
 ): Promise<{ id: string; invoiceNumber: string; status: 'PENDING' }> {
   await sleep(400)
+  for (const item of payload.items) {
+    const product = products.find((p) => p.id === item.productId)
+    if (!product || !product.isActive || product.stock < item.qty) {
+      throw new ApiError(
+        'INSUFFICIENT_STOCK',
+        `Stok ${item.name} tidak mencukupi (sisa ${product?.stock ?? 0})`,
+      )
+    }
+  }
   void payload.idempotencyKey
   return {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     invoiceNumber: `#DS${String(++counter).padStart(4, '0')}`,
     status: 'PENDING',
   }
@@ -90,8 +110,22 @@ export async function payTransaction(params: {
   method: PaymentMethod
   amountReceived: number
   customer?: string
+  table?: string
 }): Promise<TransactionReceipt> {
   await sleep(500)
+  for (const item of params.items) {
+    const product = products.find((p) => p.id === item.productId)
+    if (!product || product.stock < item.qty) {
+      throw new ApiError(
+        'INSUFFICIENT_STOCK',
+        `Stok ${item.name} tidak mencukupi (sisa ${product?.stock ?? 0})`,
+      )
+    }
+  }
+  for (const item of params.items) {
+    const product = products.find((p) => p.id === item.productId)
+    if (product) product.stock -= item.qty
+  }
   const total = params.subtotal + params.tax - params.discount
   return {
     id: params.transactionId,
@@ -102,7 +136,7 @@ export async function payTransaction(params: {
     tax: params.tax,
     total,
     customer: params.customer ?? 'Walk-in Customer',
-    table: 'Table 05',
+    table: params.table ?? 'Table 05',
     status: 'PAID',
     method: params.method,
     amountReceived: params.amountReceived,

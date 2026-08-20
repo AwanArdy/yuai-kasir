@@ -37,7 +37,7 @@ function ProductCard({
           loading="lazy"
         />
         {product.stock <= product.lowStockThreshold && (
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-semantic-warning-bg text-semantic-warning text-xs font-semibold">
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-semantic-warning-bg text-semantic-warning-text text-xs font-semibold">
             Stok {product.stock}
           </span>
         )}
@@ -52,7 +52,7 @@ function ProductCard({
           <button
             onClick={onAdd}
             disabled={disabled}
-            className="w-full h-9 flex items-center justify-center gap-1.5 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="w-full h-9 flex items-center justify-center gap-1.5 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <Icon name="add" className="text-[18px]" />
             Tambah
@@ -69,7 +69,7 @@ function ProductCard({
             <button
               onClick={onAdd}
               disabled={disabled}
-              className="w-9 h-9 flex items-center justify-center bg-primary text-on-primary rounded-md hover:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-9 h-9 flex items-center justify-center bg-primary text-on-primary rounded-md hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed"
               title={disabled ? 'Stok tidak mencukupi' : 'Tambah'}
             >
               <Icon name="add" />

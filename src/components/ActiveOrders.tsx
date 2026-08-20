@@ -38,7 +38,7 @@ export function ActiveOrders({ orders }: { orders: ActiveOrder[] }) {
           <a
             href="#"
             onClick={(e) => e.preventDefault()}
-            className="text-primary text-sm font-semibold hover:underline flex items-center gap-1"
+            className="text-primary-strong text-sm font-semibold hover:underline flex items-center gap-1"
           >
             View More
             <Icon name="arrow_forward" className="text-[18px]" />

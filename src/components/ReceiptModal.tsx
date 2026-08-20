@@ -46,11 +46,11 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
             </div>
             <div className="flex justify-between">
               <span>Discount</span>
-              <span className="text-error">-{formatRupiah(receipt.discount)}</span>
+              <span className="text-error-strong">-{formatRupiah(receipt.discount)}</span>
             </div>
             <div className="flex justify-between mt-1 pt-2 border-t border-outline-variant text-base">
               <span className="font-semibold text-on-surface">Total</span>
-              <span className="font-display font-bold text-primary">{formatRupiah(receipt.total)}</span>
+              <span className="font-display font-bold text-primary-strong">{formatRupiah(receipt.total)}</span>
             </div>
           </div>
 
@@ -62,7 +62,7 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
               </div>
               <div className="flex justify-between">
                 <span>Kembalian</span>
-                <span className="font-semibold text-secondary">{formatRupiah(receipt.change)}</span>
+                <span className="font-semibold text-semantic-success-text">{formatRupiah(receipt.change)}</span>
               </div>
             </div>
           )}
@@ -71,7 +71,7 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
         <div className="p-5 pt-0 flex flex-col gap-2">
           <button
             onClick={onClose}
-            className="w-full h-12 bg-primary text-on-primary rounded-xl text-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors"
+            className="w-full h-12 bg-primary text-on-primary rounded-xl text-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-hover transition-colors"
           >
             <Icon name="check_circle" className="text-[20px]" />
             Transaksi Baru

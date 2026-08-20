@@ -10,6 +10,8 @@ interface PaymentModalProps {
   tax: number
   total: number
   busy: boolean
+  error: string | null
+  onClearError: () => void
   onConfirm: (method: PaymentMethod, amountReceived: number) => void
   onClose: () => void
 }
@@ -26,7 +28,7 @@ function KeyButton({ label, onClick, danger }: { label: string; onClick: () => v
     <button
       onClick={onClick}
       className={`h-12 rounded-lg border border-outline-variant text-lg font-semibold text-on-surface hover:bg-surface-container transition-colors active:scale-[0.97] ${
-        danger ? 'bg-surface-container text-error' : 'bg-surface-container-low'
+        danger ? 'bg-surface-container text-error-strong' : 'bg-surface-container-low'
       }`}
     >
       {label}
@@ -41,6 +43,8 @@ export function PaymentModal({
   tax,
   total,
   busy,
+  error,
+  onClearError,
   onConfirm,
   onClose,
 }: PaymentModalProps) {
@@ -90,13 +94,30 @@ export function PaymentModal({
             </div>
             <div className="flex justify-between text-sm text-on-surface-variant">
               <span>Discount</span>
-              <span className="text-error">-{formatRupiah(discount)}</span>
+              <span className="text-error-strong">-{formatRupiah(discount)}</span>
             </div>
             <div className="flex justify-between items-center mt-1 pt-2 border-t border-outline-variant">
               <span className="text-lg font-semibold text-on-surface">Total</span>
-              <span className="text-2xl font-display font-bold text-primary">{formatRupiah(total)}</span>
+              <span className="text-2xl font-display font-bold text-primary-strong">{formatRupiah(total)}</span>
             </div>
           </div>
+
+          {error && (
+            <div className="flex items-start gap-2 rounded-lg bg-semantic-danger-bg text-semantic-danger-text px-3 py-2.5 text-sm">
+              <Icon name="error" className="text-[18px] flex-none" />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold">{error}</p>
+                <p className="text-xs mt-0.5">Periksa kembali dan coba lagi.</p>
+              </div>
+              <button
+                onClick={onClearError}
+                className="w-6 h-6 flex-none flex items-center justify-center rounded-md hover:bg-black/5 text-semantic-danger-text"
+                title="Tutup"
+              >
+                <Icon name="close" className="text-[16px]" />
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-4 gap-2">
             {METHODS.map((m) => (
@@ -108,7 +129,7 @@ export function PaymentModal({
                 }}
                 className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 transition-all ${
                   method === m.id
-                    ? 'border-primary text-primary bg-surface-container-low'
+                    ? 'border-primary text-primary-strong bg-surface-container-low'
                     : 'border-outline-variant text-on-surface-variant hover:bg-surface-container'
                 }`}
               >
@@ -126,14 +147,14 @@ export function PaymentModal({
                 </p>
                 <p
                   className={`font-display text-4xl font-bold ${
-                    amount >= total ? 'text-secondary' : 'text-on-surface'
+                    amount >= total ? 'text-semantic-success-text' : 'text-on-surface'
                   }`}
                 >
                   {formatRupiah(amount)}
                 </p>
                 <p className="text-sm text-on-surface-variant mt-1">
                   Kembalian:{' '}
-                  <span className={`font-semibold ${amount >= total ? 'text-secondary' : 'text-error'}`}>
+                  <span className={`font-semibold ${amount >= total ? 'text-semantic-success-text' : 'text-error-strong'}`}>
                     {formatRupiah(Math.max(0, amount - total))}
                   </span>
                 </p>
@@ -148,7 +169,7 @@ export function PaymentModal({
                 <KeyButton label="00" onClick={() => press('00')} />
                 <button
                   onClick={() => setAmountStr(String(total))}
-                  className="col-span-3 h-12 rounded-lg bg-surface-container border border-primary text-primary text-sm font-semibold hover:bg-surface-container-low transition-colors"
+                  className="col-span-3 h-12 rounded-lg bg-surface-container border border-primary text-primary-strong text-sm font-semibold hover:bg-surface-container-low transition-colors"
                 >
                   Uang Pas
                 </button>
@@ -156,7 +177,7 @@ export function PaymentModal({
             </>
           ) : (
             <div className="rounded-xl border border-outline-variant p-4">
-              <div className="flex items-center gap-2 text-secondary">
+              <div className="flex items-center gap-2 text-semantic-success-text">
                 <Icon name="check_circle" className="text-[20px]" filled />
                 <p className="text-sm font-medium">
                   Pay via {method} — {formatRupiah(total)}
@@ -171,7 +192,7 @@ export function PaymentModal({
           <button
             onClick={() => onConfirm(method, amount)}
             disabled={!canPay || busy}
-            className="w-full h-14 bg-primary text-on-primary rounded-xl text-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-container shadow-card active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="w-full h-14 bg-primary text-on-primary rounded-xl text-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-hover shadow-card active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {busy ? (
               <Icon name="progress_activity" className="text-[22px] animate-spin" />

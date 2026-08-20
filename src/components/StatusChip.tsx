@@ -1,8 +1,8 @@
 import type { DisplayStatus } from '../types'
 
 const statusStyle: Record<DisplayStatus, { label: string; classes: string }> = {
-  READY: { label: 'Ready to Serve', classes: 'bg-semantic-success-bg text-semantic-success' },
-  COOKING: { label: 'Cooking', classes: 'bg-semantic-warning-bg text-semantic-warning' },
+  READY: { label: 'Ready to Serve', classes: 'bg-semantic-success-bg text-semantic-success-text' },
+  COOKING: { label: 'Cooking', classes: 'bg-semantic-warning-bg text-semantic-warning-text' },
   PENDING: { label: 'Pending', classes: 'bg-surface-container text-on-surface-variant' },
 }
 
