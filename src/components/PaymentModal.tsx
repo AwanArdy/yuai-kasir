@@ -150,7 +150,7 @@ export function PaymentModal({
                   onClick={() => setAmountStr(String(total))}
                   className="col-span-3 h-12 rounded-lg bg-surface-container border border-primary text-primary text-sm font-semibold hover:bg-surface-container-low transition-colors"
                 >
-                  Uang Tepat
+                  Uang Pas
                 </button>
               </div>
             </>

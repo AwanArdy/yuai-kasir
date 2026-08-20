@@ -1,0 +1,7 @@
+ colorPrimary: '#84C163', // Hijau Utama
+    colorInfo: '#337DBC',    // Biru Utama
+    colorSuccess: '#97D06F', // Hijau Muda
+    colorWarning: '#63B7B0', // Teal (untuk inovasi/keseimbangan)
+    colorError: '#ff4d4f',
+    colorTextBase: '#000000', // Hitam
+    borderRadius: 6,

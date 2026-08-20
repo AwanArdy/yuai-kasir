@@ -31,7 +31,7 @@ export function TopNav({ date }: { date: Date }) {
         <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
           <Icon name="point_of_sale" className="text-[24px] text-primary" filled />
         </div>
-        <h1 className="font-display text-xl font-bold text-primary">Cashy POS</h1>
+        <h1 className="font-display text-xl font-bold text-primary">YuaiPOS</h1>
         <span className="hidden lg:inline-flex items-center gap-1 ml-2 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-medium">
           <Icon name="store" className="text-[14px]" />
           Outlet Utama · Makassar
