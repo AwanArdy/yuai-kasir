@@ -174,3 +174,4 @@ The shape language is "Rounded" to communicate friendliness and to soften the hi
 - **Lists (Receipt):** Alternate row striping is avoided. Instead, use thin horizontal dividers. Active line items are highlighted with a Primary Blue left-accent bar (4px wide).
 - **Chips:** Small, low-contrast background (10% opacity of the semantic color) with high-contrast text. Used for "Table Occupied," "Takeaway," or "Paid" statuses.
 - **Keypad:** The numerical entry for payments uses large 64px square buttons with `rounded-md` corners and `headline-md` typography for error-free entry.
+- **Top Navigation:** The header exposes exactly four destinations — **Home**, **Order List**, **History**, and **Setting**. There is intentionally no "Bills" entry: payment is completed at checkout before an order is processed, so unpaid/open bills do not exist in this flow.

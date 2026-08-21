@@ -473,6 +473,7 @@ flowchart TD
 2. **Jangan tandai sukses sebelum respons `PAID`.** Bila server gagal, jangan tampilkan struk sukses — kembalikan ke state modal pembayaran.
 3. **Wajib kirim `idempotency_key`** (UUID) pada `POST /transactions` (dan `pay`) agar auto-retry dari kasir tak membuat transaksi ganda.
 4. **Kasir tak punya menu** laporan, laba, master data — hanya POS + history + logout.
+5. **Tidak ada fitur Bills/tagihan tertunda.** Pembayaran adalah prasyarat pesanan diproses: setiap `POST /transactions` harus langsung diikuti `POST /transactions/:id/pay` dalam satu sesi checkout. UI tidak menyediakan "simpan sebagai bill" (parkir order belum dibayar), halaman Bills, maupun alur bayar-nanti.
 
 ### 14.3 Auth & RBAC di UI
 

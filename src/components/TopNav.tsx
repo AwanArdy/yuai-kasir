@@ -85,7 +85,6 @@ export function TopNav({ date, employeeName, openingCash, view, onNavigate }: To
           active={view === 'history'}
           onClick={() => onNavigate('history')}
         />
-        <NavLink label="Bills" icon="receipt" disabled />
         <NavLink label="Setting" icon="settings" disabled />
       </nav>
 
