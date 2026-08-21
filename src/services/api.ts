@@ -1,10 +1,11 @@
-import { activeOrders, categories, products } from '../mock/data'
+import { categories, products } from '../mock/data'
 import { randomUUID } from '../utils/random'
 import type {
   ActiveOrder,
   ApiResponse,
   CartItem,
   Category,
+  FulfillmentType,
   PaymentMethod,
   Product,
   TransactionReceipt,
@@ -63,12 +64,75 @@ export async function fetchCategories(): Promise<Category[]> {
   return envelope(categories).data
 }
 
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+
 /**
- * GET /transactions (scope outlet) — active kitchen orders for the board.
+ * Papan order live (scope outlet) — di-seed dengan data demo
+ * dan bertambah setiap kali kasir menyelesaikan pembayaran.
+ */
+let liveOrders: ActiveOrder[] = [
+  {
+    id: 'seed-1',
+    invoiceNumber: '#DS2412',
+    customer: 'Budi Santoso',
+    table: 'Table 05',
+    itemCount: 3,
+    status: 'COOKING',
+    createdAt: minutesAgo(12),
+  },
+  {
+    id: 'seed-2',
+    invoiceNumber: '#DS2413',
+    customer: 'Sari Dewi',
+    table: 'Takeaway #84',
+    itemCount: 2,
+    status: 'PENDING',
+    createdAt: minutesAgo(6),
+  },
+  {
+    id: 'seed-3',
+    invoiceNumber: '#DS2410',
+    customer: 'Andi Pratama',
+    table: 'Table 12',
+    itemCount: 4,
+    status: 'DELIVERED',
+    fulfillment: 'TABLE',
+    createdAt: minutesAgo(47),
+  },
+  {
+    id: 'seed-4',
+    invoiceNumber: '#DS2409',
+    customer: 'Rina Melati',
+    table: 'Takeaway #81',
+    itemCount: 1,
+    status: 'DELIVERED',
+    fulfillment: 'COURIER',
+    createdAt: minutesAgo(63),
+  },
+]
+
+/**
+ * GET /transactions (scope outlet) — papan order aktif untuk kasir.
  */
 export async function fetchActiveOrders(): Promise<ActiveOrder[]> {
   await sleep(300)
-  return envelope(activeOrders).data
+  return envelope([...liveOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt))).data
+}
+
+/**
+ * POST /transactions/:id/deliver — tandai pesanan telah diantar,
+ * baik diambil ojek online (COURIER) maupun diantar ke meja (TABLE).
+ */
+export async function markOrderDelivered(
+  orderId: string,
+  fulfillment: FulfillmentType,
+): Promise<ActiveOrder> {
+  await sleep(200)
+  const order = liveOrders.find((o) => o.id === orderId)
+  if (!order) throw new ApiError('NOT_FOUND', 'Order tidak ditemukan')
+  order.status = 'DELIVERED'
+  order.fulfillment = fulfillment
+  return { ...order }
 }
 
 /**
@@ -126,6 +190,15 @@ export async function payTransaction(params: {
     const product = products.find((p) => p.id === item.productId)
     if (product) product.stock -= item.qty
   }
+  liveOrders.unshift({
+    id: randomUUID(),
+    invoiceNumber: params.invoiceNumber,
+    customer: params.customer ?? 'Walk-in Customer',
+    table: params.table ?? 'Table 05',
+    itemCount: params.items.reduce((acc, i) => acc + i.qty, 0),
+    status: 'COOKING',
+    createdAt: new Date().toISOString(),
+  })
   const total = params.subtotal + params.tax - params.discount
   return {
     id: params.transactionId,

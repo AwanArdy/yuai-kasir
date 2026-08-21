@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MenuGrid } from './components/MenuGrid'
 import { OpenShiftModal } from './components/OpenShiftModal'
+import { OrderListPage } from './components/OrderListPage'
 import { OrderSidebar } from './components/OrderSidebar'
 import { PaymentModal } from './components/PaymentModal'
 import { ReceiptModal } from './components/ReceiptModal'
 import { TopNav } from './components/TopNav'
-import { createTransaction, fetchCategories, fetchProducts, payTransaction, ApiError } from './services/api'
+import {
+  createTransaction,
+  fetchActiveOrders,
+  fetchCategories,
+  fetchProducts,
+  markOrderDelivered,
+  payTransaction,
+  ApiError,
+} from './services/api'
 import { randomUUID } from './utils/random'
 import type {
+  ActiveOrder,
   CartItem,
   Category,
+  FulfillmentType,
   PaymentMethod,
   Product,
   TransactionReceipt,
@@ -28,6 +39,8 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<Session | null>(null)
+  const [view, setView] = useState<'pos' | 'orders'>('pos')
+  const [orders, setOrders] = useState<ActiveOrder[]>([])
 
   const [cart, setCart] = useState<CartItem[]>([])
   const [note, setNote] = useState('')
@@ -58,6 +71,16 @@ export default function App() {
       alive = false
     }
   }, [])
+
+  useEffect(() => {
+    let alive = true
+    fetchActiveOrders().then((ords) => {
+      if (alive) setOrders(ords)
+    })
+    return () => {
+      alive = false
+    }
+  }, [refreshTick])
 
   useEffect(() => {
     let alive = true
@@ -174,49 +197,66 @@ export default function App() {
     setSession({ employeeName, openingCash })
   }
 
+  const handleMarkDelivered = async (orderId: string, fulfillment: FulfillmentType) => {
+    try {
+      await markOrderDelivered(orderId, fulfillment)
+      setRefreshTick((t) => t + 1)
+    } catch (err) {
+      console.error('[deliver]', err)
+    }
+  }
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <TopNav
         date={now}
         employeeName={session?.employeeName ?? ''}
         openingCash={session?.openingCash ?? 0}
+        view={view}
+        onNavigate={setView}
       />
 
       <main className="flex-1 flex overflow-hidden w-full max-w-[1920px] mx-auto">
-        <section className="flex-[7] flex flex-col bg-background p-4 lg:p-6 gap-6 overflow-hidden min-w-0">
-          <MenuGrid
-            products={products}
-            categories={allCategories}
-            selectedCategoryId={selectedCategory}
-            search={search}
-            onSearchChange={setSearch}
-            cart={cart}
-            onAdd={addToCart}
-            onRemoveOne={removeOne}
-            onCategoryChange={setSelectedCategory}
-          />
-        </section>
+        {view === 'pos' ? (
+          <>
+            <section className="flex-[7] flex flex-col bg-background p-4 lg:p-6 gap-6 overflow-hidden min-w-0">
+              <MenuGrid
+                products={products}
+                categories={allCategories}
+                selectedCategoryId={selectedCategory}
+                search={search}
+                onSearchChange={setSearch}
+                cart={cart}
+                onAdd={addToCart}
+                onRemoveOne={removeOne}
+                onCategoryChange={setSelectedCategory}
+              />
+            </section>
 
-        <OrderSidebar
-          cart={cart}
-          note={note}
-          discount={discount}
-          subtotal={subtotal}
-          tax={tax}
-          total={total}
-          customerName={customerName}
-          customerTable={customerTable}
-          onCustomerChange={(name, table) => {
-            setCustomerName(name)
-            setCustomerTable(table)
-          }}
-          onRemoveItem={(productId) => setQty(productId, 0)}
-          onClear={clearCart}
-          onNoteChange={setNote}
-          onApplyPromo={handleApplyPromo}
-          onCheckout={handleCheckout}
-          busy={busy}
-        />
+            <OrderSidebar
+              cart={cart}
+              note={note}
+              discount={discount}
+              subtotal={subtotal}
+              tax={tax}
+              total={total}
+              customerName={customerName}
+              customerTable={customerTable}
+              onCustomerChange={(name, table) => {
+                setCustomerName(name)
+                setCustomerTable(table)
+              }}
+              onRemoveItem={(productId) => setQty(productId, 0)}
+              onClear={clearCart}
+              onNoteChange={setNote}
+              onApplyPromo={handleApplyPromo}
+              onCheckout={handleCheckout}
+              busy={busy}
+            />
+          </>
+        ) : (
+          <OrderListPage orders={orders} onMarkDelivered={handleMarkDelivered} />
+        )}
       </main>
 
       {!session && <OpenShiftModal onOpen={handleOpenSession} />}

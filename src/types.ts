@@ -1,7 +1,8 @@
 export type ID = string
 
 export type TransactionStatus = 'PENDING' | 'PAID' | 'VOIDED' | 'REFUNDED'
-export type DisplayStatus = 'READY' | 'COOKING' | 'PENDING'
+export type DisplayStatus = 'PENDING' | 'COOKING' | 'READY' | 'DELIVERED'
+export type FulfillmentType = 'COURIER' | 'TABLE'
 export type PaymentMethod = 'CASH' | 'QRIS' | 'TRANSFER' | 'CARD'
 
 /** Mirrors `Product` + joined `Inventory` in plan.md ERD. Prices are integer rupiah. */
@@ -34,7 +35,7 @@ export interface CartItem {
   imageUrl: string
 }
 
-/** Active order card on the left (kitchen/display board) */
+/** Active order card on the order list board */
 export interface ActiveOrder {
   id: ID
   invoiceNumber: string
@@ -42,6 +43,8 @@ export interface ActiveOrder {
   table: string
   itemCount: number
   status: DisplayStatus
+  /** Terisi saat status DELIVERED */
+  fulfillment?: FulfillmentType
   createdAt: string
 }
 

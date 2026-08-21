@@ -1,4 +1,4 @@
-import type { ActiveOrder, Category, Product } from '../types'
+import type { Category, Product } from '../types'
 
 export const categories: Category[] = [
   { id: 'cat-appetizer', name: 'Appetizer' },
@@ -197,5 +197,3 @@ export const products: Product[] = [
     isActive: true,
   },
 ]
-
-export const activeOrders: ActiveOrder[] = []

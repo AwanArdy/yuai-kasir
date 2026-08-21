@@ -5,6 +5,8 @@ interface TopNavProps {
   date: Date
   employeeName: string
   openingCash: number
+  view: 'pos' | 'orders'
+  onNavigate: (view: 'pos' | 'orders') => void
 }
 
 interface NavLinkProps {
@@ -12,9 +14,10 @@ interface NavLinkProps {
   icon: string
   active?: boolean
   disabled?: boolean
+  onClick?: () => void
 }
 
-function NavLink({ label, icon, active, disabled }: NavLinkProps) {
+function NavLink({ label, icon, active, disabled, onClick }: NavLinkProps) {
   if (disabled) {
     return (
       <a
@@ -32,7 +35,10 @@ function NavLink({ label, icon, active, disabled }: NavLinkProps) {
   return (
     <a
       href="#"
-      onClick={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.preventDefault()
+        onClick?.()
+      }}
       className={`h-full flex items-center gap-1 border-b-2 transition-colors ${
         active
           ? 'text-primary-strong border-primary'
@@ -45,7 +51,7 @@ function NavLink({ label, icon, active, disabled }: NavLinkProps) {
   )
 }
 
-export function TopNav({ date, employeeName, openingCash }: TopNavProps) {
+export function TopNav({ date, employeeName, openingCash, view, onNavigate }: TopNavProps) {
   return (
     <header className="h-[72px] flex-none z-10 border-b border-outline-variant flex justify-between items-center w-full px-4 md:px-8 bg-surface">
       <div className="flex items-center gap-2">
@@ -66,8 +72,13 @@ export function TopNav({ date, employeeName, openingCash }: TopNavProps) {
       </div>
 
       <nav className="hidden md:flex items-center gap-6 h-full">
-        <NavLink label="Home" icon="home" active />
-        <NavLink label="Order List" icon="list_alt" disabled />
+        <NavLink label="Home" icon="home" active={view === 'pos'} onClick={() => onNavigate('pos')} />
+        <NavLink
+          label="Order List"
+          icon="list_alt"
+          active={view === 'orders'}
+          onClick={() => onNavigate('orders')}
+        />
         <NavLink label="History" icon="history" disabled />
         <NavLink label="Bills" icon="receipt" disabled />
         <NavLink label="Setting" icon="settings" disabled />
