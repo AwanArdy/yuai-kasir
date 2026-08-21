@@ -9,6 +9,7 @@ import type {
   PaymentMethod,
   Product,
   TransactionReceipt,
+  TransactionStatus,
 } from '../types'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -119,6 +120,75 @@ export async function fetchActiveOrders(): Promise<ActiveOrder[]> {
   return envelope([...liveOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt))).data
 }
 
+const seedItem = (sku: string, qty: number): CartItem => {
+  const product = products.find((p) => p.sku === sku) ?? products[0]
+  return {
+    productId: product.id,
+    name: product.name,
+    unitPrice: product.price,
+    qty,
+    imageUrl: product.imageUrl,
+  }
+}
+
+const buildHistoryReceipt = (
+  id: string,
+  invoiceNumber: string,
+  minutesBack: number,
+  method: PaymentMethod,
+  lines: [sku: string, qty: number][],
+  status: TransactionStatus = 'PAID',
+): TransactionReceipt => {
+  const items = lines.map(([sku, qty]) => seedItem(sku, qty))
+  const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.qty, 0)
+  const tax = Math.round(subtotal * 0.1)
+  const total = subtotal + tax
+  return {
+    id,
+    invoiceNumber,
+    items,
+    subtotal,
+    discount: 0,
+    tax,
+    total,
+    customer: 'Walk-in Customer',
+    table: 'Table 05',
+    status,
+    method,
+    amountReceived: status === 'PAID' ? total : 0,
+    change: 0,
+    paidAt: minutesAgo(minutesBack),
+  }
+}
+
+/**
+ * Arsip transaksi selesai (PAID/VOIDED/REFUNDED) — di-seed dengan data demo
+ * dan bertambah setiap kali kasir menyelesaikan pembayaran.
+ */
+let transactionHistory: TransactionReceipt[] = [
+  buildHistoryReceipt('hist-1', '#DS2407', 26 * 60, 'CASH', [
+    ['MN-0001', 1],
+    ['DRK-0001', 2],
+  ]),
+  buildHistoryReceipt('hist-2', '#DS2406', 27 * 60 + 40, 'QRIS', [
+    ['SF-0001', 1],
+    ['DRK-0003', 1],
+  ]),
+  buildHistoryReceipt('hist-3', '#DS2405', 28 * 60, 'CARD', [['CHK-0001', 2]], 'VOIDED'),
+  buildHistoryReceipt('hist-4', '#DS2404', 50 * 60, 'TRANSFER', [
+    ['SPM-0002', 1],
+    ['DTS-0001', 2],
+  ]),
+]
+
+/**
+ * GET /transactions?status=PAID — arsip transaksi selesai.
+ */
+export async function fetchTransactionHistory(): Promise<TransactionReceipt[]> {
+  await sleep(250)
+  return envelope([...transactionHistory].sort((a, b) => b.paidAt.localeCompare(a.paidAt))).data
+}
+
 /**
  * POST /transactions/:id/deliver — tandai pesanan telah diantar,
  * baik diambil ojek online (COURIER) maupun diantar ke meja (TABLE).
@@ -200,7 +270,7 @@ export async function payTransaction(params: {
     createdAt: new Date().toISOString(),
   })
   const total = params.subtotal + params.tax - params.discount
-  return {
+  const receipt: TransactionReceipt = {
     id: params.transactionId,
     invoiceNumber: params.invoiceNumber,
     items: params.items,
@@ -216,4 +286,6 @@ export async function payTransaction(params: {
     change: Math.max(0, params.amountReceived - total),
     paidAt: new Date().toISOString(),
   }
+  transactionHistory.unshift(receipt)
+  return receipt
 }

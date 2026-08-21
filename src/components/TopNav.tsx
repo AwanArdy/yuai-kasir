@@ -5,8 +5,8 @@ interface TopNavProps {
   date: Date
   employeeName: string
   openingCash: number
-  view: 'pos' | 'orders'
-  onNavigate: (view: 'pos' | 'orders') => void
+  view: 'pos' | 'orders' | 'history'
+  onNavigate: (view: 'pos' | 'orders' | 'history') => void
 }
 
 interface NavLinkProps {
@@ -79,7 +79,12 @@ export function TopNav({ date, employeeName, openingCash, view, onNavigate }: To
           active={view === 'orders'}
           onClick={() => onNavigate('orders')}
         />
-        <NavLink label="History" icon="history" disabled />
+        <NavLink
+          label="History"
+          icon="history"
+          active={view === 'history'}
+          onClick={() => onNavigate('history')}
+        />
         <NavLink label="Bills" icon="receipt" disabled />
         <NavLink label="Setting" icon="settings" disabled />
       </nav>

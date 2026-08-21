@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { HistoryPage } from './components/HistoryPage'
 import { MenuGrid } from './components/MenuGrid'
 import { OpenShiftModal } from './components/OpenShiftModal'
 import { OrderListPage } from './components/OrderListPage'
@@ -11,6 +12,7 @@ import {
   fetchActiveOrders,
   fetchCategories,
   fetchProducts,
+  fetchTransactionHistory,
   markOrderDelivered,
   payTransaction,
   ApiError,
@@ -39,8 +41,9 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<Session | null>(null)
-  const [view, setView] = useState<'pos' | 'orders'>('pos')
+  const [view, setView] = useState<'pos' | 'orders' | 'history'>('pos')
   const [orders, setOrders] = useState<ActiveOrder[]>([])
+  const [history, setHistory] = useState<TransactionReceipt[]>([])
 
   const [cart, setCart] = useState<CartItem[]>([])
   const [note, setNote] = useState('')
@@ -53,6 +56,7 @@ export default function App() {
   const [payError, setPayError] = useState<string | null>(null)
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null)
+  const [viewReceipt, setViewReceipt] = useState<TransactionReceipt | null>(null)
   const [refreshTick, setRefreshTick] = useState(0)
   const [now, setNow] = useState(() => new Date())
 
@@ -76,6 +80,9 @@ export default function App() {
     let alive = true
     fetchActiveOrders().then((ords) => {
       if (alive) setOrders(ords)
+    })
+    fetchTransactionHistory().then((recs) => {
+      if (alive) setHistory(recs)
     })
     return () => {
       alive = false
@@ -254,8 +261,10 @@ export default function App() {
               busy={busy}
             />
           </>
-        ) : (
+        ) : view === 'orders' ? (
           <OrderListPage orders={orders} onMarkDelivered={handleMarkDelivered} />
+        ) : (
+          <HistoryPage receipts={history} onViewReceipt={setViewReceipt} />
         )}
       </main>
 
@@ -280,6 +289,14 @@ export default function App() {
       )}
 
       {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />}
+
+      {viewReceipt && (
+        <ReceiptModal
+          receipt={viewReceipt}
+          onClose={() => setViewReceipt(null)}
+          closeLabel="Tutup"
+        />
+      )}
     </div>
   )
 }

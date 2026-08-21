@@ -26,12 +26,9 @@ function OrderCard({
         <span className="text-sm font-semibold text-on-surface-variant">{order.invoiceNumber}</span>
         <StatusChip status={order.status} />
       </div>
-      <div>
-        <p className="text-sm font-semibold text-on-surface">{order.customer}</p>
-        <p className="text-sm text-on-surface-variant">
-          {order.itemCount} Items · {order.table}
-        </p>
-      </div>
+      <p className="text-sm font-semibold text-on-surface">
+        {order.itemCount} Items · {order.table}
+      </p>
       <div className="mt-auto pt-1 flex items-end justify-between gap-2 min-h-[28px]">
         <span className="text-xs text-on-surface-variant flex-none">{formatTime(order.createdAt)}</span>
         {processing ? (
