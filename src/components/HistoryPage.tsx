@@ -37,12 +37,13 @@ function HistoryRow({ receipt, onView }: { receipt: TransactionReceipt; onView: 
       }`}
     >
       <span className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant flex-none">
-        <Icon name={METHOD_ICON[receipt.method]} className="text-[18px]" />
+        <Icon name={receipt.method ? METHOD_ICON[receipt.method] : 'help'} className="text-[18px]" />
       </span>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-on-surface truncate">{receipt.invoiceNumber}</p>
         <p className="text-xs text-on-surface-variant">
-          {formatTime(receipt.paidAt)} · {itemCount} item · {METHOD_LABEL[receipt.method]}
+          {formatTime(receipt.paidAt)} · {itemCount} item ·{' '}
+          {receipt.method ? METHOD_LABEL[receipt.method] : '—'}
         </p>
       </div>
       <div className="text-right flex-none">

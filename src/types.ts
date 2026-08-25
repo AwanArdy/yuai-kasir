@@ -67,10 +67,52 @@ export interface TransactionReceipt {
   customer: string
   table: string
   status: TransactionStatus
-  method: PaymentMethod
+  /** Null saat transaksi batal/refund tanpa pembayaran tercatat. */
+  method: PaymentMethod | null
   amountReceived: number
   change: number
   paidAt: string
+}
+
+/** Response shape POST /shifts/open */
+export interface ShiftSummary {
+  id: ID
+  employeeId: ID
+  employeeName: string
+  role: string
+  openingCash: number
+  status: 'OPEN'
+  openedAt: string
+}
+
+/** Response shape POST /shifts/close */
+export interface ShiftCloseSummary {
+  id: ID
+  employeeId: ID
+  employeeName: string
+  openingCash: number
+  closingCash: number | null
+  /** Penjualan tunai selama sesi. */
+  cashSales: number
+  /** Modal awal + penjualan tunai — uang yang seharusnya ada di laci. */
+  expectedCash: number
+  countedCash: number | null
+  /** Selisih kas fisik vs seharusnya; null jika kas tidak dihitung. */
+  difference: number | null
+  transactionCount: number
+  grossSales: number
+  status: 'CLOSED'
+  openedAt: string
+  closedAt: string
+}
+
+/** Response shape POST /transactions/:id/pay dengan method QRIS (Midtrans Snap). */
+export interface QrisInitiation {
+  status: 'PENDING'
+  method: 'QRIS'
+  snapToken: string
+  redirectUrl: string
+  grossAmount: number
 }
 
 /** Standard API envelope from plan.md §6 */

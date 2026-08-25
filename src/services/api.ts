@@ -1,19 +1,23 @@
-import { categories, employees, products } from '../mock/data'
 import { randomUUID } from '../utils/random'
 import type {
   ActiveOrder,
-  ApiResponse,
   CartItem,
   Category,
   Employee,
   FulfillmentType,
   PaymentMethod,
   Product,
+  QrisInitiation,
+  ShiftCloseSummary,
+  ShiftSummary,
   TransactionReceipt,
-  TransactionStatus,
 } from '../types'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/**
+ * Base URL API Workers, di-set saat build (Pages → Settings → Variables):
+ *   VITE_API_BASE_URL=https://yuai-kasir-api.<subdomain>.workers.dev/api/v1
+ */
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8787/api/v1'
 
 export class ApiError extends Error {
   code: string
@@ -24,14 +28,39 @@ export class ApiError extends Error {
   }
 }
 
-const envelope = <T>(data: T, message = 'OK'): ApiResponse<T> => ({
-  success: true,
-  message,
-  data,
-})
+interface ApiEnvelope<T> {
+  success: boolean
+  message?: string
+  data?: T
+  error?: { code: string; message: string }
+}
 
-/** Equilibrium price with no discount yet */
-interface CreateTransactionPayload {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...init,
+      headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+    })
+  } catch {
+    throw new ApiError('NETWORK', 'Tidak dapat terhubung ke server kasir.')
+  }
+
+  const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null
+  if (!res.ok || !json || !json.success) {
+    throw new ApiError(
+      json?.error?.code ?? 'INTERNAL',
+      json?.error?.message ?? 'Terjadi kesalahan pada server kasir.',
+    )
+  }
+  return json.data as T
+}
+
+const get = <T>(path: string) => request<T>(path)
+const post = <T>(path: string, body?: unknown) =>
+  request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
+
+export interface CreateTransactionPayload {
   items: CartItem[]
   customer?: string
   table?: string
@@ -39,281 +68,132 @@ interface CreateTransactionPayload {
   idempotencyKey: string
 }
 
-let counter = 0
-
 /**
- * GET /products?search=&categoryId= — POS lookup for checkout
- * `stock` comes from the Inventory join scoped to the outlet.
+ * GET /products?search=&categoryId= — lookup menu untuk POS.
  */
 export async function fetchProducts(params: {
   search?: string
   categoryId?: string
 }): Promise<Product[]> {
-  await sleep(250)
-  const query = params.search?.trim().toLowerCase() ?? ''
-  const byCategory = (p: Product) =>
-    !params.categoryId || params.categoryId === 'all' || p.categoryId === params.categoryId
-  const bySearch = (p: Product) =>
-    !query ||
-    p.name.toLowerCase().includes(query) ||
-    p.category.toLowerCase().includes(query) ||
-    p.sku.toLowerCase().includes(query)
-  return envelope(products.filter((p) => byCategory(p) && bySearch(p) && p.isActive)).data
+  const query = new URLSearchParams()
+  if (params.search?.trim()) query.set('search', params.search.trim())
+  if (params.categoryId && params.categoryId !== 'all') query.set('categoryId', params.categoryId)
+  const qs = query.toString()
+  return get<Product[]>(`/products${qs ? `?${qs}` : ''}`)
 }
 
-export async function fetchCategories(): Promise<Category[]> {
-  await sleep(80)
-  return envelope(categories).data
-}
+/** GET /categories — daftar kategori menu. */
+export const fetchCategories = () => get<Category[]>('/categories')
+
+/** GET /employees — karyawan kasir aktif untuk pilihan buka sesi. */
+export const fetchEmployees = () => get<Employee[]>('/employees')
 
 /**
- * GET /employees?role=CASHIER — daftar karyawan kasir untuk pilihan buka sesi.
+ * POST /shifts/open — buka sesi kasir; PIN pribadi diverifikasi server.
+ * PIN salah → ApiError INVALID_PIN (401).
  */
-export async function fetchEmployees(): Promise<Employee[]> {
-  await sleep(150)
-  return envelope(
-    employees.map(({ id, name, role }) => ({ id, name, role })),
-  ).data
-}
-
-/**
- * POST /shifts — buka sesi kasir; backend memverifikasi PIN pribadi karyawan.
- * PIN salah tidak boleh membuka sesi atas nama orang lain.
- */
-export async function openSession(payload: {
+export function openSession(payload: {
   employeeId: string
   pin: string
-}): Promise<{ employeeName: string }> {
-  await sleep(400)
-  const employee = employees.find((e) => e.id === payload.employeeId)
-  if (!employee) throw new ApiError('EMPLOYEE_NOT_FOUND', 'Karyawan tidak terdaftar')
-  if (employee.pin !== payload.pin) {
-    throw new ApiError('INVALID_PIN', `PIN salah untuk ${employee.name}`)
-  }
-  return envelope({ employeeName: employee.name }, `Sesi dibuka untuk ${employee.name}`).data
-}
-
-const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
-
-/**
- * Papan order live (scope outlet) — di-seed dengan data demo
- * dan bertambah setiap kali kasir menyelesaikan pembayaran.
- */
-let liveOrders: ActiveOrder[] = [
-  {
-    id: 'seed-1',
-    invoiceNumber: '#DS2412',
-    customer: 'Budi Santoso',
-    table: 'Table 05',
-    itemCount: 3,
-    status: 'COOKING',
-    createdAt: minutesAgo(12),
-  },
-  {
-    id: 'seed-2',
-    invoiceNumber: '#DS2413',
-    customer: 'Sari Dewi',
-    table: 'Takeaway #84',
-    itemCount: 2,
-    status: 'PENDING',
-    createdAt: minutesAgo(6),
-  },
-  {
-    id: 'seed-3',
-    invoiceNumber: '#DS2410',
-    customer: 'Andi Pratama',
-    table: 'Table 12',
-    itemCount: 4,
-    status: 'DELIVERED',
-    fulfillment: 'TABLE',
-    createdAt: minutesAgo(47),
-  },
-  {
-    id: 'seed-4',
-    invoiceNumber: '#DS2409',
-    customer: 'Rina Melati',
-    table: 'Takeaway #81',
-    itemCount: 1,
-    status: 'DELIVERED',
-    fulfillment: 'COURIER',
-    createdAt: minutesAgo(63),
-  },
-]
-
-/**
- * GET /transactions (scope outlet) — papan order aktif untuk kasir.
- */
-export async function fetchActiveOrders(): Promise<ActiveOrder[]> {
-  await sleep(300)
-  return envelope([...liveOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt))).data
-}
-
-const seedItem = (sku: string, qty: number): CartItem => {
-  const product = products.find((p) => p.sku === sku) ?? products[0]
-  return {
-    productId: product.id,
-    name: product.name,
-    unitPrice: product.price,
-    qty,
-    imageUrl: product.imageUrl,
-  }
-}
-
-const buildHistoryReceipt = (
-  id: string,
-  invoiceNumber: string,
-  minutesBack: number,
-  method: PaymentMethod,
-  lines: [sku: string, qty: number][],
-  status: TransactionStatus = 'PAID',
-): TransactionReceipt => {
-  const items = lines.map(([sku, qty]) => seedItem(sku, qty))
-  const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.qty, 0)
-  const tax = Math.round(subtotal * 0.1)
-  const total = subtotal + tax
-  return {
-    id,
-    invoiceNumber,
-    items,
-    subtotal,
-    discount: 0,
-    tax,
-    total,
-    customer: 'Walk-in Customer',
-    table: 'Table 05',
-    status,
-    method,
-    amountReceived: status === 'PAID' ? total : 0,
-    change: 0,
-    paidAt: minutesAgo(minutesBack),
-  }
+  openingCash: number
+}): Promise<ShiftSummary> {
+  return post('/shifts/open', payload)
 }
 
 /**
- * Arsip transaksi selesai (PAID/VOIDED/REFUNDED) — di-seed dengan data demo
- * dan bertambah setiap kali kasir menyelesaikan pembayaran.
+ * POST /shifts/close — tutup sesi; PIN diverifikasi ulang.
+ * `countedCash` opsional (uang fisik di laci) untuk hitung selisih kas.
  */
-let transactionHistory: TransactionReceipt[] = [
-  buildHistoryReceipt('hist-1', '#DS2407', 26 * 60, 'CASH', [
-    ['MN-0001', 1],
-    ['DRK-0001', 2],
-  ]),
-  buildHistoryReceipt('hist-2', '#DS2406', 27 * 60 + 40, 'QRIS', [
-    ['SF-0001', 1],
-    ['DRK-0003', 1],
-  ]),
-  buildHistoryReceipt('hist-3', '#DS2405', 28 * 60, 'CARD', [['CHK-0001', 2]], 'VOIDED'),
-  buildHistoryReceipt('hist-4', '#DS2404', 50 * 60, 'TRANSFER', [
-    ['SPM-0002', 1],
-    ['DTS-0001', 2],
-  ]),
-]
-
-/**
- * GET /transactions?status=PAID — arsip transaksi selesai.
- */
-export async function fetchTransactionHistory(): Promise<TransactionReceipt[]> {
-  await sleep(250)
-  return envelope([...transactionHistory].sort((a, b) => b.paidAt.localeCompare(a.paidAt))).data
+export function closeSession(payload: {
+  employeeId: string
+  pin: string
+  countedCash?: number
+}): Promise<ShiftCloseSummary> {
+  return post('/shifts/close', payload)
 }
 
+/** GET /orders — papan order aktif untuk kasir. */
+export const fetchActiveOrders = () => get<ActiveOrder[]>('/orders')
+
 /**
- * POST /transactions/:id/deliver — tandai pesanan telah diantar,
- * baik diambil ojek online (COURIER) maupun diantar ke meja (TABLE).
+ * POST /orders/:id/deliver — tandai pesanan telah diantar
+ * (diambil ojek online COURIER atau diantar ke meja TABLE).
  */
-export async function markOrderDelivered(
-  orderId: string,
-  fulfillment: FulfillmentType,
-): Promise<ActiveOrder> {
-  await sleep(200)
-  const order = liveOrders.find((o) => o.id === orderId)
-  if (!order) throw new ApiError('NOT_FOUND', 'Order tidak ditemukan')
-  order.status = 'DELIVERED'
-  order.fulfillment = fulfillment
-  return { ...order }
+export function markOrderDelivered(orderId: string, fulfillment: FulfillmentType) {
+  return post<ActiveOrder>(`/orders/${orderId}/deliver`, { fulfillment })
 }
+
+/** GET /transactions?status= — arsip transaksi selesai (PAID/VOIDED/REFUNDED). */
+export const fetchTransactionHistory = () => get<TransactionReceipt[]>('/transactions?status=all')
 
 /**
  * POST /transactions — reserve stock & set PENDING.
- * Backend is source of truth; UI only sends lines + idempotency key.
+ * Backend source of truth: total & stok dihitung ulang server.
  */
-export async function createTransaction(
+export function createTransaction(
   payload: CreateTransactionPayload,
 ): Promise<{ id: string; invoiceNumber: string; status: 'PENDING' }> {
-  await sleep(400)
-  for (const item of payload.items) {
-    const product = products.find((p) => p.id === item.productId)
-    if (!product || !product.isActive || product.stock < item.qty) {
-      throw new ApiError(
-        'INSUFFICIENT_STOCK',
-        `Stok ${item.name} tidak mencukupi (sisa ${product?.stock ?? 0})`,
-      )
-    }
-  }
-  void payload.idempotencyKey
-  return {
-    id: randomUUID(),
-    invoiceNumber: `#DS${String(++counter).padStart(4, '0')}`,
-    status: 'PENDING',
-  }
+  return post('/transactions', {
+    items: payload.items.map(({ productId, qty }) => ({ productId, qty })),
+    discount: payload.discount,
+    customer: payload.customer,
+    table: payload.table,
+    idempotencyKey: payload.idempotencyKey,
+  })
 }
 
+export type PaymentResult = TransactionReceipt | QrisInitiation
+
 /**
- * POST /transactions/:id/pay — set PAID, commit stock, compute change.
- * Mock returns the final receipt payload rendered by the client (plan §14.6).
+ * POST /transactions/:id/pay — CASH/TRANSFER/CARD langsung mengembalikan struk PAID;
+ * QRIS membuat tagihan Midtrans Snap yang harus dipoll lewat pollPaymentStatus.
  */
 export async function payTransaction(params: {
   transactionId: string
-  invoiceNumber: string
-  items: CartItem[]
-  subtotal: number
-  discount: number
-  tax: number
   method: PaymentMethod
   amountReceived: number
-  customer?: string
-  table?: string
-}): Promise<TransactionReceipt> {
-  await sleep(500)
-  for (const item of params.items) {
-    const product = products.find((p) => p.id === item.productId)
-    if (!product || product.stock < item.qty) {
-      throw new ApiError(
-        'INSUFFICIENT_STOCK',
-        `Stok ${item.name} tidak mencukupi (sisa ${product?.stock ?? 0})`,
-      )
-    }
-  }
-  for (const item of params.items) {
-    const product = products.find((p) => p.id === item.productId)
-    if (product) product.stock -= item.qty
-  }
-  liveOrders.unshift({
-    id: randomUUID(),
-    invoiceNumber: params.invoiceNumber,
-    customer: params.customer ?? 'Walk-in Customer',
-    table: params.table ?? 'Table 05',
-    itemCount: params.items.reduce((acc, i) => acc + i.qty, 0),
-    status: 'COOKING',
-    createdAt: new Date().toISOString(),
-  })
-  const total = params.subtotal + params.tax - params.discount
-  const receipt: TransactionReceipt = {
-    id: params.transactionId,
-    invoiceNumber: params.invoiceNumber,
-    items: params.items,
-    subtotal: params.subtotal,
-    discount: params.discount,
-    tax: params.tax,
-    total,
-    customer: params.customer ?? 'Walk-in Customer',
-    table: params.table ?? 'Table 05',
-    status: 'PAID',
+}): Promise<PaymentResult> {
+  const result = await post<PaymentResult>(`/transactions/${params.transactionId}/pay`, {
     method: params.method,
     amountReceived: params.amountReceived,
-    change: Math.max(0, params.amountReceived - total),
-    paidAt: new Date().toISOString(),
+  })
+  if ('snapToken' in result) return result
+  if (result.status !== 'PAID') {
+    throw new ApiError('PAYMENT_NOT_SETTLED', 'Pembayaran belum selesai.')
   }
-  transactionHistory.unshift(receipt)
-  return receipt
+  return result
 }
+
+/** GET /transactions/:id/payment-status — polling status QRIS + struk saat lunas. */
+export function getPaymentStatus(transactionId: string): Promise<{
+  status: 'PENDING' | 'PAID' | 'VOIDED' | 'REFUNDED' | 'FAILED'
+  receipt?: TransactionReceipt
+}> {
+  return get(`/transactions/${transactionId}/payment-status`)
+}
+
+/**
+ * Polling status pembayaran QRIS hingga lunas/gagal/timeout.
+ */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+export async function pollPaymentStatus(
+  transactionId: string,
+  opts?: { intervalMs?: number; timeoutMs?: number },
+): Promise<TransactionReceipt> {
+  const interval = opts?.intervalMs ?? 3000
+  const deadline = Date.now() + (opts?.timeoutMs ?? 5 * 60_000)
+
+  while (Date.now() < deadline) {
+    await sleep(interval)
+    const view = await getPaymentStatus(transactionId)
+    if (view.status === 'PAID' && view.receipt) return view.receipt
+    if (view.status !== 'PENDING') {
+      throw new ApiError('PAYMENT_FAILED', `Pembayaran berakhir dengan status ${view.status}.`)
+    }
+  }
+  throw new ApiError('PAYMENT_TIMEOUT', 'Waktu tunggu pembayaran QRIS habis.')
+}
+
+/** Util untuk idempotency key checkout — dipakai App sebelum memanggil createTransaction. */
+export const newIdempotencyKey = () => randomUUID()

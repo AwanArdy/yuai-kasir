@@ -42,7 +42,7 @@ export function ReceiptModal({ receipt, onClose, closeLabel = 'Transaksi Baru' }
         <h2 className="text-2xl font-display font-bold text-on-surface">Struk Pembayaran</h2>
         <p className="text-sm text-on-surface-variant mt-1">{receipt.invoiceNumber}</p>
         <p className="text-xs text-on-surface-variant mt-0.5">
-          {formatTime(receipt.paidAt)} · {receipt.method} · {receipt.customer}
+          {formatTime(receipt.paidAt)} · {receipt.method ?? '—'} · {receipt.customer}
         </p>
       </div>
 

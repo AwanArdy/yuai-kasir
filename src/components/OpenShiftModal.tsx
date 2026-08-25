@@ -4,8 +4,14 @@ import { formatClock } from '../utils/format'
 import type { Employee } from '../types'
 import { Icon } from './Icon'
 
+export interface OpenSessionData {
+  employeeId: string
+  employeeName: string
+  openingCash: number
+}
+
 interface OpenShiftModalProps {
-  onOpen: (employeeName: string, openingCash: number) => void
+  onOpen: (session: OpenSessionData) => void
 }
 
 export function OpenShiftModal({ onOpen }: OpenShiftModalProps) {
@@ -35,8 +41,12 @@ export function OpenShiftModal({ onOpen }: OpenShiftModalProps) {
     setBusy(true)
     setError(null)
     try {
-      const result = await openSession({ employeeId, pin })
-      onOpen(result.employeeName, cash)
+      const result = await openSession({ employeeId, pin, openingCash: cash })
+      onOpen({
+        employeeId: result.employeeId,
+        employeeName: result.employeeName,
+        openingCash: cash,
+      })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Terjadi kesalahan saat membuka sesi.')
       setPin('')

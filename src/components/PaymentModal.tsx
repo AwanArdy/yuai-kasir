@@ -11,6 +11,8 @@ interface PaymentModalProps {
   total: number
   busy: boolean
   error: string | null
+  /** Link Midtrans Snap saat tagihan QRIS aktif — menunggu pembayaran. */
+  qrisUrl?: string | null
   onClearError: () => void
   onConfirm: (method: PaymentMethod, amountReceived: number) => void
   onClose: () => void
@@ -44,6 +46,7 @@ export function PaymentModal({
   total,
   busy,
   error,
+  qrisUrl,
   onClearError,
   onConfirm,
   onClose,
@@ -186,6 +189,23 @@ export function PaymentModal({
               <p className="text-xs text-on-surface-variant mt-1">
                 Saat backend tersedia, akan diverifikasi lewat POST /transactions/:id/pay.
               </p>
+            </div>
+          )}
+
+          {qrisUrl && (
+            <div className="flex items-center gap-3 rounded-xl border border-primary bg-surface-container-low px-3 py-2.5">
+              <Icon name="qr_code_2" className="text-[22px] text-primary-strong flex-none" filled />
+              <div className="text-sm min-w-0">
+                <p className="font-semibold text-on-surface">Menunggu pembayaran QRIS…</p>
+                <a
+                  href={qrisUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-primary-strong underline"
+                >
+                  Buka halaman pembayaran
+                </a>
+              </div>
             </div>
           )}
 

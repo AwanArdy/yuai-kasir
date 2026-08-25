@@ -7,6 +7,8 @@ interface TopNavProps {
   openingCash: number
   view: 'pos' | 'orders' | 'history'
   onNavigate: (view: 'pos' | 'orders' | 'history') => void
+  /** Tampil hanya saat ada sesi kasir aktif. */
+  onCloseShift?: () => void
 }
 
 interface NavLinkProps {
@@ -51,7 +53,7 @@ function NavLink({ label, icon, active, disabled, onClick }: NavLinkProps) {
   )
 }
 
-export function TopNav({ date, employeeName, openingCash, view, onNavigate }: TopNavProps) {
+export function TopNav({ date, employeeName, openingCash, view, onNavigate, onCloseShift }: TopNavProps) {
   return (
     <header className="h-[72px] flex-none z-10 border-b border-outline-variant flex justify-between items-center w-full px-4 md:px-8 bg-surface">
       <div className="flex items-center gap-2">
@@ -93,6 +95,16 @@ export function TopNav({ date, employeeName, openingCash, view, onNavigate }: To
           <p className="text-sm font-semibold text-on-surface">{employeeName || '—'}</p>
           <p className="text-xs text-on-surface-variant">{formatClock(date)}</p>
         </div>
+        {onCloseShift && (
+          <button
+            onClick={onCloseShift}
+            title={`Tutup sesi ${employeeName}`}
+            className="h-10 px-3 flex items-center gap-1.5 rounded-lg border border-outline-variant text-on-surface-variant text-sm font-semibold hover:bg-error-container hover:text-on-error-container hover:border-transparent transition-colors"
+          >
+            <Icon name="logout" className="text-[18px]" />
+            <span className="hidden lg:inline">Tutup Sesi</span>
+          </button>
+        )}
         <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant">
           <Icon name="person" className="text-[22px] text-on-surface-variant" />
         </div>

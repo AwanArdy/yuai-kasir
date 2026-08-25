@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { CloseShiftModal, type ActiveSession } from './components/CloseShiftModal'
 import { HistoryPage } from './components/HistoryPage'
 import { MenuGrid } from './components/MenuGrid'
-import { OpenShiftModal } from './components/OpenShiftModal'
+import { OpenShiftModal, type OpenSessionData } from './components/OpenShiftModal'
 import { OrderListPage } from './components/OrderListPage'
 import { OrderSidebar } from './components/OrderSidebar'
 import { PaymentModal } from './components/PaymentModal'
@@ -15,6 +16,7 @@ import {
   fetchTransactionHistory,
   markOrderDelivered,
   payTransaction,
+  pollPaymentStatus,
   ApiError,
 } from './services/api'
 import { randomUUID } from './utils/random'
@@ -30,17 +32,13 @@ import type {
 
 const TAX_RATE = 0.1
 
-interface Session {
-  employeeName: string
-  openingCash: number
-}
-
 export default function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [allCategories, setAllCategories] = useState<Category[]>([{ id: 'all', name: 'All Menu' }])
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [search, setSearch] = useState('')
-  const [session, setSession] = useState<Session | null>(null)
+  const [session, setSession] = useState<ActiveSession | null>(null)
+  const [closeShiftOpen, setCloseShiftOpen] = useState(false)
   const [view, setView] = useState<'pos' | 'orders' | 'history'>('pos')
   const [orders, setOrders] = useState<ActiveOrder[]>([])
   const [history, setHistory] = useState<TransactionReceipt[]>([])
@@ -54,6 +52,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [payError, setPayError] = useState<string | null>(null)
+  const [qrisUrl, setQrisUrl] = useState<string | null>(null)
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<TransactionReceipt | null>(null)
   const [viewReceipt, setViewReceipt] = useState<TransactionReceipt | null>(null)
@@ -158,6 +157,7 @@ export default function App() {
   const handleConfirmPayment = async (method: PaymentMethod, amountReceived: number) => {
     setBusy(true)
     setPayError(null)
+    setQrisUrl(null)
     try {
       const key = idempotencyKey ?? randomUUID()
       const tx = await createTransaction({
@@ -167,19 +167,16 @@ export default function App() {
         table: customerTable,
         idempotencyKey: key,
       })
-      const result = await payTransaction({
-        transactionId: tx.id,
-        invoiceNumber: tx.invoiceNumber,
-        items: cart,
-        subtotal,
-        discount,
-        tax,
-        method,
-        amountReceived,
-        customer: customerName,
-        table: customerTable,
-      })
-      setReceipt(result)
+      const result = await payTransaction({ transactionId: tx.id, method, amountReceived })
+      // QRIS → tautan Snap ditampilkan lalu status dipoll sampai lunas.
+      let receipt: TransactionReceipt
+      if ('snapToken' in result) {
+        setQrisUrl(result.redirectUrl)
+        receipt = await pollPaymentStatus(tx.id)
+      } else {
+        receipt = result
+      }
+      setReceipt(receipt)
       setPaymentOpen(false)
       clearCart()
       setIdempotencyKey(null)
@@ -187,12 +184,14 @@ export default function App() {
     } catch (err) {
       console.error('[pay]', err)
       const apiErr = err instanceof ApiError ? err : null
+      if (apiErr?.code === 'INSUFFICIENT_STOCK') setRefreshTick((t) => t + 1)
       setPayError(
         apiErr?.code === 'INSUFFICIENT_STOCK'
           ? apiErr.message
-          : 'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.',
+          : (apiErr?.message ??
+            'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.'),
       )
-      if (apiErr?.code === 'INSUFFICIENT_STOCK') setRefreshTick((t) => t + 1)
+      setQrisUrl(null)
     } finally {
       setBusy(false)
     }
@@ -200,8 +199,13 @@ export default function App() {
 
   const handleApplyPromo = () => setPromoApplied(true)
 
-  const handleOpenSession = (employeeName: string, openingCash: number) => {
-    setSession({ employeeName, openingCash })
+  const handleOpenSession = (data: OpenSessionData) => {
+    setSession(data)
+  }
+
+  const handleCloseShiftFinish = () => {
+    setCloseShiftOpen(false)
+    setSession(null)
   }
 
   const handleMarkDelivered = async (orderId: string, fulfillment: FulfillmentType) => {
@@ -221,6 +225,7 @@ export default function App() {
         openingCash={session?.openingCash ?? 0}
         view={view}
         onNavigate={setView}
+        onCloseShift={session ? () => setCloseShiftOpen(true) : undefined}
       />
 
       <main className="flex-1 flex overflow-hidden w-full max-w-[1920px] mx-auto">
@@ -270,6 +275,10 @@ export default function App() {
 
       {!session && <OpenShiftModal onOpen={handleOpenSession} />}
 
+      {closeShiftOpen && session && (
+        <CloseShiftModal session={session} onFinish={handleCloseShiftFinish} />
+      )}
+
       {paymentOpen && (
         <PaymentModal
           cart={cart}
@@ -279,11 +288,13 @@ export default function App() {
           total={total}
           busy={busy}
           error={payError}
+          qrisUrl={qrisUrl}
           onClearError={() => setPayError(null)}
           onConfirm={handleConfirmPayment}
           onClose={() => {
             setPaymentOpen(false)
             setPayError(null)
+            setQrisUrl(null)
           }}
         />
       )}
