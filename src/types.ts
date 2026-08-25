@@ -26,6 +26,13 @@ export interface Category {
   name: string
 }
 
+/** Mirrors `Employee` in plan.md ERD — PIN diverifikasi backend saat buka sesi */
+export interface Employee {
+  id: ID
+  name: string
+  role: string
+}
+
 /** Mirrors `Transaction` + `TransactionItem` DTO used by POST /transactions */
 export interface CartItem {
   productId: ID

@@ -1,10 +1,11 @@
-import { categories, products } from '../mock/data'
+import { categories, employees, products } from '../mock/data'
 import { randomUUID } from '../utils/random'
 import type {
   ActiveOrder,
   ApiResponse,
   CartItem,
   Category,
+  Employee,
   FulfillmentType,
   PaymentMethod,
   Product,
@@ -63,6 +64,33 @@ export async function fetchProducts(params: {
 export async function fetchCategories(): Promise<Category[]> {
   await sleep(80)
   return envelope(categories).data
+}
+
+/**
+ * GET /employees?role=CASHIER — daftar karyawan kasir untuk pilihan buka sesi.
+ */
+export async function fetchEmployees(): Promise<Employee[]> {
+  await sleep(150)
+  return envelope(
+    employees.map(({ id, name, role }) => ({ id, name, role })),
+  ).data
+}
+
+/**
+ * POST /shifts — buka sesi kasir; backend memverifikasi PIN pribadi karyawan.
+ * PIN salah tidak boleh membuka sesi atas nama orang lain.
+ */
+export async function openSession(payload: {
+  employeeId: string
+  pin: string
+}): Promise<{ employeeName: string }> {
+  await sleep(400)
+  const employee = employees.find((e) => e.id === payload.employeeId)
+  if (!employee) throw new ApiError('EMPLOYEE_NOT_FOUND', 'Karyawan tidak terdaftar')
+  if (employee.pin !== payload.pin) {
+    throw new ApiError('INVALID_PIN', `PIN salah untuk ${employee.name}`)
+  }
+  return envelope({ employeeName: employee.name }, `Sesi dibuka untuk ${employee.name}`).data
 }
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()

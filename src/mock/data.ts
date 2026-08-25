@@ -1,4 +1,4 @@
-import type { Category, Product } from '../types'
+import type { Category, Employee, Product } from '../types'
 
 export const categories: Category[] = [
   { id: 'cat-appetizer', name: 'Appetizer' },
@@ -6,6 +6,12 @@ export const categories: Category[] = [
   { id: 'cat-chicken', name: 'Chicken' },
   { id: 'cat-drinks', name: 'Drinks' },
   { id: 'cat-desserts', name: 'Desserts' },
+]
+
+export const employees: (Employee & { pin: string })[] = [
+  { id: 'emp-01', name: 'Jane Doe', role: 'Kasir', pin: '123456' },
+  { id: 'emp-02', name: 'Budi Hartono', role: 'Kasir Senior', pin: '246810' },
+  { id: 'emp-03', name: 'Sari Melati', role: 'Kasir', pin: '135790' },
 ]
 
 const unsplash = (_id: string) =>
