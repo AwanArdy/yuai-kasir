@@ -17,7 +17,7 @@ import type {
  * Base URL API Workers, di-set saat build (Pages → Settings → Variables):
  *   VITE_API_BASE_URL=https://yuai-kasir-api.<subdomain>.workers.dev/api/v1
  */
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8787/api/v1'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export class ApiError extends Error {
   code: string
