@@ -1,177 +1,362 @@
----
-name: Cashy POS
-colors:
-  surface: '#f8f9ff'
-  surface-dim: '#d0dbed'
-  surface-bright: '#f8f9ff'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#eff4ff'
-  surface-container: '#e6eeff'
-  surface-container-high: '#dee9fc'
-  surface-container-highest: '#d9e3f6'
-  on-surface: '#121c2a'
-  on-surface-variant: '#464555'
-  inverse-surface: '#27313f'
-  inverse-on-surface: '#eaf1ff'
-  outline: '#777587'
-  outline-variant: '#c7c4d8'
-  surface-tint: '#4d44e3'
-  primary: '#3525cd'
-  on-primary: '#ffffff'
-  primary-container: '#4f46e5'
-  on-primary-container: '#dad7ff'
-  inverse-primary: '#c3c0ff'
-  secondary: '#006c49'
-  on-secondary: '#ffffff'
-  secondary-container: '#6cf8bb'
-  on-secondary-container: '#00714d'
-  tertiary: '#7b3300'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#a04500'
-  on-tertiary-container: '#ffd2bd'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#e2dfff'
-  primary-fixed-dim: '#c3c0ff'
-  on-primary-fixed: '#0f0069'
-  on-primary-fixed-variant: '#3323cc'
-  secondary-fixed: '#6ffbbe'
-  secondary-fixed-dim: '#4edea3'
-  on-secondary-fixed: '#002113'
-  on-secondary-fixed-variant: '#005236'
-  tertiary-fixed: '#ffdbca'
-  tertiary-fixed-dim: '#ffb690'
-  on-tertiary-fixed: '#341100'
-  on-tertiary-fixed-variant: '#783200'
-  background: '#f8f9ff'
-  on-background: '#121c2a'
-  surface-variant: '#d9e3f6'
-typography:
-  display:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 40px
-    fontWeight: '700'
-    lineHeight: 48px
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 32px
-    fontWeight: '700'
-    lineHeight: 40px
-    letterSpacing: -0.02em
-  headline-lg-mobile:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 24px
-    fontWeight: '700'
-    lineHeight: 32px
-  headline-md:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 24px
-    fontWeight: '600'
-    lineHeight: 32px
-  headline-sm:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-  body-lg:
-    fontFamily: Inter
-    fontSize: 18px
-    fontWeight: '400'
-    lineHeight: 28px
-  body-md:
-    fontFamily: Inter
-    fontSize: 16px
-    fontWeight: '400'
-    lineHeight: 24px
-  body-sm:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 20px
-  label-md:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: '600'
-    lineHeight: 20px
-    letterSpacing: 0.05em
-  label-sm:
-    fontFamily: Inter
-    fontSize: 12px
-    fontWeight: '500'
-    lineHeight: 16px
-rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  unit: 4px
-  xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 32px
-  gutter: 20px
-  margin-mobile: 16px
-  margin-desktop: 32px
+# Design System & UI Blueprint — Migrasi Frontend POS Kasir (YuaiPOS) ke Flutter
+
+> **Panduan Desain & Spesifikasi Komponen Visual Flutter**
+> **Aplikasi Target:** YuaiPOS / Cashy POS (Flutter Frontend)
+> **Asal Desain:** React + Tailwind CSS (`@/uikasir`)
+
 ---
 
-## Brand & Style
-The design system focuses on high-speed operational efficiency and clarity for the F&B industry. It employs a **Modern Minimalism** aesthetic characterized by a "Flat-Plus" approach—relying on subtle borders and tonal shifts rather than heavy shadows to define hierarchy.
+## 1. Filosofi Desain & Pendekatan Visual
 
-The UI is designed to be "invisible" so that the focus remains on inventory, table status, and transaction speed. It evokes a sense of reliability and cleanliness, mirroring the standards of a high-end kitchen. The visual language uses generous whitespace to prevent cognitive overload during peak service hours, ensuring that staff can navigate the interface with zero friction.
+Sistem desain **YuaiPOS** dikembangkan dengan filosofi **Modern Minimalism & Operational High-Speed Efficiency**. Aplikasi kasir digunakan dalam ritme kerja yang cepat dan intensif di area counter/kitchen, sehingga antarmuka harus:
 
-## Colors
-The palette is rooted in professional neutrality with high-contrast functional accents.
+1. **"Invisible UI" & Flat-Plus Approach:** Mengurangi beban kognitif staf dengan meminimalkan penggunaan bayangan tebal (*heavy shadows*). Hirarki visual ditentukan oleh warna kontras, pembatas halus (*ghost borders* 1dp `#C3CEC2`), dan tonal background shift.
+2. **Kesesuaian F&B Grade:** Dibuat dengan tingkat kejelasan tinggi (*high legibility*) dari jarak jauh (misal: total harga atau nomor meja).
+3. **Touch-First Target Size:** Semua elemen interaktif memiliki area sentuh (*touch target*) minimal 48dp x 48dp untuk mencegah salah tekan (*miss-click*) pada layar sentuh POS.
 
-- **Foundations:** The `#F4F6F8` background provides a soft, non-glare canvas for long shifts. Pure white (`#FFFFFF`) is reserved for interactive surfaces and cards to create clear separation.
-- **Brand & Action:** The primary Indigo (`#4F46E5`) signifies the "main path" actions—Checkouts, Payments, and Confirmations.
-- **Semantic Feedback:** Success (Green), Warning (Orange), and Destructive (Red) states use highly saturated text/icons paired with a 10% opacity background of the same hue for "light-fill" status chips.
-- **Typography:** Headlines utilize a deep slate (`#1F2937`) for maximum legibility, while secondary metadata uses a softer gray (`#6B7280`).
+---
 
-## Typography
-The system uses a dual-font strategy to balance character and utility.
+## 2. Token Desain Flutter (Theme & Color Constants)
 
-- **Plus Jakarta Sans** is used for headlines and price displays. Its slightly wider apertures and modern geometric shapes provide an approachable yet premium feel.
-- **Inter** is the workhorse for all body copy, lists, and data entry. It is chosen for its exceptional legibility and neutral tone, ensuring that complex orders are readable at a glance.
-- **Scale:** Large display sizes are used for the "Total Amount" and "Order Number" to ensure they are visible from a distance (e.g., across a counter).
+Seluruh token warna dan tipografi diimplementasikan dalam kelas Dart `AppColors` dan `AppTypography` untuk menjamin konsistensi 100% dengan antarmuka React sebelumnya.
 
-## Layout & Spacing
-The layout follows a **Fluid Grid** model with a specific focus on "Touch Targets."
+### 2.1 Palet Warna Dart (`lib/core/constants/app_colors.dart`)
 
-- **Grid:** A 12-column grid for desktop/tablet landscape. On POS terminals, the layout typically splits into a 2/3 (Menu/Categories) and 1/3 (Current Receipt) ratio.
-- **Rhythm:** An 8px base unit is used for most spacing, but a 4px "half-step" is permitted for tight-knit components like icon-and-text pairs.
-- **Touch Targets:** No interactive element (button, checkbox, list item) should have a height smaller than 48px to ensure ease of use for staff in fast-moving environments.
-- **Safe Zones:** Generous margins (24px+) around the screen edges prevent accidental touches near the physical bezel of the tablet.
+```dart
+import 'package:flutter/material.dart';
 
-## Elevation & Depth
-This design system utilizes **Tonal Layers** and **Ghost Borders** instead of shadows to maintain a clean, flat appearance.
+class AppColors {
+  // Brand & Foundations
+  static const Color background = Color(0xFFF4F6F2);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceDim = Color(0xFFE2E8E0);
+  static const Color surfaceBright = Color(0xFFFFFFFF);
+  
+  // Tonal Containers
+  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
+  static const Color surfaceContainerLow = Color(0xFFF2F7EE);
+  static const Color surfaceContainer = Color(0xFFE7EFE0);
+  static const Color surfaceContainerHigh = Color(0xFFDCE7D4);
+  static const Color surfaceContainerHighest = Color(0xFFD4E0CC);
+  
+  // Content & Text
+  static const Color onSurface = Color(0xFF0A0F0A);
+  static const Color onSurfaceVariant = Color(0xFF46524A);
+  static const Color outline = Color(0xFF747F76);
+  static const Color outlineVariant = Color(0xFFC3CEC2);
+  
+  // Primary (Hijau Utama POS)
+  static const Color primary = Color(0xFF84C163);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color primaryHover = Color(0xFF6CA74C);
+  static const Color primaryActive = Color(0xFF578F38);
+  static const Color primaryStrong = Color(0xFF3F6B1C);
+  static const Color primaryContainer = Color(0xFFD8ECC5);
+  static const Color onPrimaryContainer = Color(0xFF1F3C0E);
+  
+  // Secondary (Hijau Aksesori)
+  static const Color secondary = Color(0xFF97D06F);
+  static const Color onSecondary = Color(0xFF1F3C0E);
+  static const Color secondaryContainer = Color(0xFFEAF6DF);
+  static const Color onSecondaryContainer = Color(0xFF1F3C0E);
+  
+  // Tertiary & Info (Biru Aksesori)
+  static const Color tertiary = Color(0xFF337DBC);
+  static const Color onTertiary = Color(0xFFFFFFFF);
+  static const Color tertiaryContainer = Color(0xFFE3EFF8);
+  static const Color onTertiaryContainer = Color(0xFF0C3A5E);
+  
+  // Error & Destructive State
+  static const Color error = Color(0xFFFF4D4F);
+  static const Color onError = Color(0xFFFFFFFF);
+  static const Color errorContainer = Color(0xFFFFDCDC);
+  static const Color onErrorContainer = Color(0xFF8F0000);
+  static const Color errorStrong = Color(0xFFC1272A);
+  
+  // Inverse Surface
+  static const Color inverseSurface = Color(0xFF1C241D);
+  static const Color inverseOnSurface = Color(0xFFEAF1E8);
 
-- **Level 0 (Background):** `#F4F6F8` – The primary canvas.
-- **Level 1 (Surface):** `#FFFFFF` – Cards, Modals, and the Sidebar. These are defined by a 1px solid border of `#E5E7EB`.
-- **Level 2 (Active):** When an item is selected (e.g., a selected table or food item), it receives a 2px inner border of the Primary Blue or a subtle background tint (`#EEF2FF`).
-- **Depth:** Shadows are strictly reserved for temporary overlays like Modals or Dropdowns to provide a subtle "lift" from the page (use a very soft, 10% opacity neutral blur).
+  // Semantic Feedback States
+  static const Color successBg = Color(0xFFEAF6DF);
+  static const Color successText = Color(0xFF3F6B1C);
+  
+  static const Color warningBg = Color(0xFFDFF2F0);
+  static const Color warningText = Color(0xFF2D756E);
+  
+  static const Color infoBg = Color(0xFFE3EFF8);
+  static const Color infoText = Color(0xFF1F5F97);
+  
+  static const Color dangerBg = Color(0xFFFFEBEB);
+  static const Color dangerText = Color(0xFFC1272A);
+}
+```
 
-## Shapes
-The shape language is "Rounded" to communicate friendliness and to soften the high-density information of a POS.
+### 2.2 Token Tipografi Dart (`lib/core/constants/app_typography.dart`)
 
-- **Standard Elements:** Buttons, Input fields, and Cards use a **12px (0.75rem)** radius.
-- **Large Elements:** Featured promotions or large "Pay Now" containers use a **16px (1rem)** radius.
-- **Chips:** Status indicators (e.g., "Paid", "Pending") use a fully pill-shaped radius for distinct visual categorization away from square-like buttons.
+YuaiPOS menggunakan strategi **Dual-Font**:
+* **Plus Jakarta Sans:** Digunakan untuk judul (*headlines*), total harga, nomor invoice, dan tombol aksi utama untuk memberikan nuansa modern dan legibilitas angka yang tinggi.
+* **Inter:** Digunakan untuk teks isi (*body*), nama item menu, rincian biaya, dan label input.
 
-## Components
-- **Buttons:** 
-  - *Primary:* Solid `#4F46E5` with white text. 
-  - *Secondary:* White background with 1px `#E5E7EB` border and `#1F2937` text.
-  - *Action:* High-height (56px) for main checkout actions.
-- **Cards (Menu Items):** White surface, 1px border. Price is positioned in the bottom right in bold Plus Jakarta Sans. Images (if used) occupy the top half with a `top-radius` matching the card.
-- **Input Fields:** 1px `#E5E7EB` border. Focus state changes border to 2px `#4F46E5`. Labels are always visible above the field in `label-md` style.
-- **Lists (Receipt):** Alternate row striping is avoided. Instead, use thin horizontal dividers. Active line items are highlighted with a Primary Blue left-accent bar (4px wide).
-- **Chips:** Small, low-contrast background (10% opacity of the semantic color) with high-contrast text. Used for "Table Occupied," "Takeaway," or "Paid" statuses.
-- **Keypad:** The numerical entry for payments uses large 64px square buttons with `rounded-md` corners and `headline-md` typography for error-free entry.
-- **Top Navigation:** The header exposes exactly four destinations — **Home**, **Order List**, **History**, and **Setting**. There is intentionally no "Bills" entry: payment is completed at checkout before an order is processed, so unpaid/open bills do not exist in this flow.
+```dart
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'app_colors.dart';
+
+class AppTypography {
+  // Plus Jakarta Sans Headlines
+  static TextStyle display = GoogleFonts.plusJakartaSans(
+    fontSize: 40,
+    fontWeight: FontWeight.w700,
+    height: 48 / 40,
+    letterSpacing: -0.8,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle headlineLg = GoogleFonts.plusJakartaSans(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    height: 40 / 32,
+    letterSpacing: -0.64,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle headlineMd = GoogleFonts.plusJakartaSans(
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+    height: 32 / 24,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle headlineSm = GoogleFonts.plusJakartaSans(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 28 / 20,
+    color: AppColors.onSurface,
+  );
+
+  // Inter Body Copy
+  static TextStyle bodyLg = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    height: 28 / 18,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle bodyMd = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 24 / 16,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle bodySm = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 20 / 14,
+    color: AppColors.onSurfaceVariant,
+  );
+
+  // Inter Labels
+  static TextStyle labelMd = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 20 / 14,
+    letterSpacing: 0.7,
+    color: AppColors.onSurface,
+  );
+
+  static TextStyle labelSm = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 16 / 12,
+    color: AppColors.onSurfaceVariant,
+  );
+}
+```
+
+### 2.3 Radius & Spacing Tokens
+* **Standard Elements (Buttons, Inputs, Cards):** `BorderRadius.circular(12)` (12dp).
+* **Small Badges & Buttons:** `BorderRadius.circular(8)` (8dp).
+* **Status Chips & Pills:** `BorderRadius.circular(999)` (Full Pill).
+* **Modal Dialog Overlay:** `BorderRadius.circular(16)` (16dp).
+* **Grid Spacing Unit:** 8dp base unit (4dp half-step untuk icon-text padding).
+
+---
+
+## 3. Layar & Layout Spesifikasi Flutter
+
+Aplikasi POS menggunakan pembagian tata letak adaptif berbasis rentang lebar layar (*breakpoints*).
+
+```text
++-----------------------------------------------------------------------------------+
+| TopNavWidget (Height: 72dp)                                                       |
++---------------------------------------------------------+-------------------------+
+| Left Section: MenuGrid (Flex: 7)                        | Right Section: Sidebar  |
+|                                                         | OrderSidebar (Width:    |
+| - Header & Search Input (w-72)                          |  360dp - 420dp / Flex 5)|
+| - Horizontal Category Pills (Scrollable)                |                         |
+| - Grid Product Cards (1 to 4 Columns)                   | - Order Header & Count  |
+|                                                         | - Customer Info Bar     |
+|                                                         | - Cart Items List       |
+|                                                         | - Note Input            |
+|                                                         | - Promo & Cost Summary  |
+|                                                         | - Checkout Button (56dp)|
++---------------------------------------------------------+-------------------------+
+```
+
+### 3.1 Breakpoint Grid Adaptif
+* **Desktop / Tablet Landscape (Width >= 1024dp):** Split view penuh. MenuGrid (flex 7) + OrderSidebar (width 360dp–420dp).
+* **Tablet Portrait (768dp <= Width < 1024dp):** MenuGrid (2 kolom) + OrderSidebar collapsible / bottom sheet.
+* **Mobile (Width < 768dp):** Single column. Switch tab antara katalog menu dan keranjang belanja.
+
+---
+
+## 4. Cetak Biru Komponen Widget Flutter (UI Component Specifications)
+
+### 4.1 Header Bar (`TopNavWidget`)
+* **Spesifikasi:** `Container(height: 72, color: AppColors.surface, border: Border(bottom: BorderSide(color: AppColors.outlineVariant, width: 1)))`.
+* **Sub-Widget Header:**
+  1. **Brand Container:** `Row` berisi logo `Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)))` dengan icon `Icons.point_of_sale` berwarna putih.
+  2. **Outlet Badge:** `Container(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4), decoration: ShapeDecoration(color: AppColors.surfaceContainer, shape: StadiumBorder()))` dengan teks `Outlet Utama · Makassar`.
+  3. **Navigation Tabs:** `Row` berisi link navigasi (`Home`, `Order List`, `History`, `Setting`). Indikator tab aktif menggunakan `Border(bottom: BorderSide(color: AppColors.primary, width: 2))` dan warna teks `AppColors.primaryStrong`. Tab inaktif tanpa border bawah.
+  4. **Kasir Info & Clock:** Teks nama kasir aktif + jam realtime (`formatClock(date)`).
+  5. **Tombol Tutup Sesi:** `OutlinedButton` dengan border `outlineVariant` dan warna teks `onSurfaceVariant`, berubah merah saat diposisikan hover.
+
+---
+
+### 4.2 Grid Katalog Menu (`MenuGridWidget` & `ProductCardWidget`)
+
+#### A. Container Menu Grid
+* **Search Input Field:** `TextField` berlatar belakang `surface`, border `outlineVariant`, rounded 8dp. Icon `search` di posisi prefix.
+* **Category Pill List:** `ListView.builder` horizontal dengan height 40dp.
+  * Widget `InkWell` / `GestureDetector` wrapped dalam `AnimatedContainer`.
+  * Status Aktif: Background `AppColors.primary`, Teks `onPrimary`, shadow halus.
+  * Status Inaktif: Background transparent, Teks `onSurfaceVariant`.
+
+#### B. Card Produk (`ProductCardWidget`)
+* **Struktur Card:** `Container` berlatar `surface`, border `outlineVariant` 1dp, rounded 12dp.
+* **Tampilan Gambar:** `AspectRatio(aspectRatio: 1.0)` memuat `CachedNetworkImage` dengan rounded 8dp.
+  * **Low Stock Pill Overlay:** `Positioned(top: 8, left: 8)` berisi `Container` warna `warningBg` dengan teks `warningText` `Stok N` (Bold 12sp).
+* **Teks Detail:**
+  * Nama Produk: `AppTypography.bodyMd` dengan `FontWeight.bold` (maxLines: 2, overflow: TextOverflow.ellipsis).
+  * Kategori: `AppTypography.bodySm`.
+  * Harga: `AppTypography.headlineSm` berwarna `onSurface`.
+* **Area Tombol Aksi Tambah:**
+  * `qty == 0`: Tombol penuh `ElevatedButton` warna `primary`, height 36dp, rounded 6dp dengan icon `add` dan label "Tambah".
+  * `qty > 0`: `Row` berisi `IconButton` `remove` (`surfaceContainer`), angka Qty (`bodyMd` Bold), dan `IconButton` `add` (`primary`).
+
+---
+
+### 4.3 Sidebar Keranjang (`OrderSidebarWidget`)
+
+* **Background Section:** `AppColors.surface` dengan border left 1dp `outlineVariant`.
+* **Customer Edit Bar:** `Container` warna `surfaceContainerLow` (opacity 40%). Menampilkan nama pelanggan dan nomor meja. Tombol swap `swap_horiz` membuka form input inline.
+* **Cart Items Scroll View:** `ListView.separated` dengan divider tipis `outlineVariant`.
+  * Item Row: `Row` [ Gambar 48x48dp, `Column` (Nama Item, Harga Satuan x Qty), Subtotal Item, Tombol Close `close` ].
+* **Note Input Button:** Tombol dash border dengan icon `edit_note` dan label "Add Order Note".
+* **Cost Summary Container:**
+  * Subtotal & Tax (10%): `Row` rata kanan-kiri.
+  * Discount: Teks merah `errorStrong` (`-Rp X.XXX`).
+  * Total Amount: Teks `headlineMd` font *Plus Jakarta Sans* warna `primaryStrong`.
+* **Tombol Payment Process:** `SizedBox(height: 56, width: double.infinity)` dengan `ElevatedButton` warna `primary`, text bold 18sp.
+
+---
+
+### 4.4 Modal Buka & Tutup Sesi (`OpenShiftModal` & `CloseShiftModal`)
+
+* **Styling Overlay:** `Dialog` dengan background transparent, dibungkus `BackdropFilter(filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4))`.
+* **Container Card:** Rounded 16dp, shadow overlay, width max 448dp.
+* **Form Elements:**
+  * Karyawan Dropdown: `DropdownButtonFormField<String>` berlatar `surface`, border `outlineVariant`.
+  * PIN Input: `TextField` dengan `obscureText: true`, `keyboardType: TextInputType.number`, `maxLength: 6`, letter-spacing 0.4em.
+  * Modal Awal: `TextField` dengan prefix text `Rp`.
+* **Close Shift Rekap View:**
+  * `Container` berlatar `background` rounded 12dp.
+  * Baris-baris `SummaryRow`: Transaksi Lunas, Total Penjualan, Modal Awal, Penjualan Tunai, Kas Seharusnya, Kas Fisik Dihitung, dan **Selisih Kas**.
+
+---
+
+### 4.5 Modal Pembayaran (`PaymentModal`)
+
+* **Tabs Metode Bayar:** `GridView.count(crossAxisCount: 4, shrinkWrap: true)` berisi 4 opsi (`CASH`, `QRIS`, `TRANSFER`, `CARD`). Method terpilih memiliki border 2dp `primary` dan background `surfaceContainerLow`.
+* **CASH Keypad Engine:**
+  * Container Uang Diterima: Background `surfaceContainerLow`, Teks 36sp Bold. Green jika `amount >= total`, else normal.
+  * Grid Keypad 3x4: Widget `KeyButton` (height 48dp, border 1dp, text 18sp font-semibold).
+  * Key `1`–`9`, `C` (red container text), `0`, `00`.
+  * Tombol **"Uang Pas"**: Spans 3 kolom, border `primary`, text `primaryStrong`.
+* **Tombol Konfirmasi:** `SizedBox(height: 56)` dengan icon `verified` dan label "Konfirmasi Pembayaran".
+
+---
+
+### 4.6 Modal Struk & Animasi Printer (`ReceiptModal`)
+
+* **Struk Preview Card (Paper Look):** Background `white`, border dashed divider, font *Inter* & *Plus Jakarta Sans*.
+* **Animasi Cetak Struk Flutter (`AnimatedContainer`):**
+  * State `phase == 'printing'`: Height struk bertambah secara mulus dari `0` ke `paperHeight` menggunakan `Curve.linear` selama 2.5 detik.
+  * Simbol Printer Header: Container hitam `inverseSurface` rounded 12dp dengan lampu indikator LED kedip (`semanticWarning` -> `semanticSuccess`).
+* **Hardware Printing Integration:** Panggilan native helper via channel ESC-POS printer (`blue_thermal_printer` / `printing`).
+
+---
+
+### 4.7 Order List Page & History Page
+
+* **StatusChipWidget (`lib/presentation/widgets/status_chip_widget.dart`):**
+  ```dart
+  Widget buildStatusChip(DisplayStatus status) {
+    Color bg;
+    Color text;
+    String label;
+    
+    switch (status) {
+      case DisplayStatus.PENDING:
+        bg = AppColors.surfaceContainer;
+        text = AppColors.onSurfaceVariant;
+        label = 'Pending';
+        break;
+      case DisplayStatus.COOKING:
+        bg = AppColors.warningBg;
+        text = AppColors.warningText;
+        label = 'Cooking';
+        break;
+      case DisplayStatus.READY:
+        bg = AppColors.successBg;
+        text = AppColors.successText;
+        label = 'Ready to Serve';
+        break;
+      case DisplayStatus.DELIVERED:
+        bg = AppColors.infoBg;
+        text = AppColors.infoText;
+        label = 'Telah Diantar';
+        break;
+    }
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Text(label, style: TextStyle(color: text, fontSize: 12, fontWeight: FontWeight.w600)),
+    );
+  }
+  ```
+
+* **History Row Item:** `InkWell` dengan icon metode bayar (`payments`, `qr_code_2`, `currency_exchange`, `credit_card`), invoice number, timestamp, total harga (strikethrough jika void/refund), dan badge status.
+
+---
+
+## 5. Peta Ikon & Aset Visual
+
+| React Material Symbol | Flutter Material Icon / Asset | Penggunaan |
+|---|---|---|
+| `point_of_sale` | `Icons.point_of_sale` | Logo Brand YuaiPOS |
+| `store` | `Icons.store` | Badge Outlet Active |
+| `account_balance_wallet` | `Icons.account_balance_wallet` | Badge Modal Awal |
+| `home` | `Icons.home` | Tab Navigation Home |
+| `list_alt` | `Icons.list_alt` | Tab Navigation Order List |
+| `history` | `Icons.history` | Tab Navigation History |
+| `settings` | `Icons.settings` | Tab Navigation Setting |
+| `logout` | `Icons.logout` | Tombol Tutup Sesi |
+| `search` | `Icons.search` | Input Search Menu |
+| `add` / `remove` | `Icons.add` / `Icons.remove` | Qty Controls Product Card |
+| `shopping_cart` | `Icons.shopping_cart` | Empty Cart State |
+| `payments` / `qr_code_2` / `credit_card` | `Icons.payments` / `Icons.qr_code_2` / `Icons.credit_card` | Metode Pembayaran |
+| `print` | `Icons.print` | Cetak Struk |
